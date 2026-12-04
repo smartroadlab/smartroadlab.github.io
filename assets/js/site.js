@@ -696,13 +696,19 @@
     var news = sortedNews(sec);
     var cats = [];
     news.forEach(function (n) { if (n.cat && cats.indexOf(n.cat) === -1) cats.push(n.cat); });
-    var state = { cat: "전체", all: false };
+    var state = { cat: "전체", all: false, day: "", month: "" };
     markEmpty("news", "news", news.length === 0);
+    news.forEach(function (n) { n.label = C.dateLabel(n.date); });
 
     function drawNews() {
       var list = $("newsList");
       list.textContent = "";
-      var pool = news.filter(function (n) { return state.cat === "전체" || n.cat === state.cat; });
+      var pool = news.filter(function (n) {
+        return (state.cat === "전체" || n.cat === state.cat) &&
+          (!state.day || n.label === state.day) && (!state.month || n.label.slice(0, 7) === state.month);
+      });
+      drawScope(pool.length);
+      drawCal();
       var shown = state.all ? pool : pool.slice(0, NEWS_PAGE);
       shown.forEach(function (n) {
         var li = el("li", "news-item");
@@ -736,6 +742,96 @@
       if (!state.all) $("newsFilter").scrollIntoView({ behavior: "smooth", block: "center" });
     });
     $("newsFilter").hidden = cats.length < 2;
+
+    /* 달력 : 일까지 적힌 소식(2026.11.06)은 그날 칸을 구분 색으로 칠하고, 누르면 그날 소식만. 달까지만 적힌 소식은 「이달 소식」에 함께 셈.
+       처음에는 가장 최근 소식이 있는 달을 보여 준다 */
+    var CAL_COLORS = { "학술대회": "c-talk", "논문게재": "c-paper", "수상": "c-award", "행사": "c-event", "졸업": "c-grad" };
+    var keys = news.map(function (n) { return n.label.slice(0, 7); }).filter(function (k) { return /^\d{4}\.\d{2}$/.test(k); }).sort();
+    var cal = { min: keys[0] || "", max: keys[keys.length - 1] || "" };
+    cal.cur = cal.max;
+    function ymAdd(ym, k) {
+      var y = Number(ym.slice(0, 4)), m = Number(ym.slice(5, 7)) - 1 + k;
+      y += Math.floor(m / 12); m = ((m % 12) + 12) % 12;
+      return y + "." + ("0" + (m + 1)).slice(-2);
+    }
+    function drawScope(count) {
+      var p = $("newsScope");
+      p.textContent = "";
+      if (!state.day && !state.month) { p.hidden = true; return; }
+      p.hidden = false;
+      var d = state.day || state.month;
+      var txt = Number(d.slice(0, 4)) + "년 " + Number(d.slice(5, 7)) + "월" + (state.day ? " " + Number(d.slice(8, 10)) + "일" : "") + " 소식 " + count + "건";
+      p.appendChild(el("span", null, txt));
+      var b = el("button", "news-scope-clear", "모든 소식 보기");
+      b.type = "button";
+      b.addEventListener("click", function () { state.day = state.month = ""; state.all = false; drawNews(); });
+      p.appendChild(b);
+    }
+    function drawCal() {
+      var box = $("newsCal");
+      if (!box || !cal.cur) return;
+      box.textContent = "";
+      var y = Number(cal.cur.slice(0, 4)), m = Number(cal.cur.slice(5, 7));
+      var inMonth = news.filter(function (n) { return n.label.slice(0, 7) === cal.cur; });
+      var head = el("div", "cal-head");
+      var prev = el("button", "cal-nav", "‹");
+      prev.type = "button"; prev.setAttribute("aria-label", "이전 달"); prev.disabled = cal.cur <= cal.min;
+      prev.addEventListener("click", function () { cal.cur = ymAdd(cal.cur, -1); drawCal(); });
+      var next = el("button", "cal-nav", "›");
+      next.type = "button"; next.setAttribute("aria-label", "다음 달"); next.disabled = cal.cur >= cal.max;
+      next.addEventListener("click", function () { cal.cur = ymAdd(cal.cur, 1); drawCal(); });
+      head.appendChild(prev);
+      head.appendChild(el("strong", "cal-title", y + "년 " + m + "월"));
+      head.appendChild(next);
+      box.appendChild(head);
+      var grid = el("div", "cal-grid");
+      ["일", "월", "화", "수", "목", "금", "토"].forEach(function (w) { grid.appendChild(el("span", "cal-wd", w)); });
+      var first = new Date(y, m - 1, 1).getDay(), days = new Date(y, m, 0).getDate();
+      for (var i = 0; i < first; i++) grid.appendChild(el("span", "cal-blank"));
+      var today = new Date(), todayKey = today.getFullYear() + "." + ("0" + (today.getMonth() + 1)).slice(-2) + "." + ("0" + today.getDate()).slice(-2);
+      for (var d = 1; d <= days; d++) {
+        var key = cal.cur + "." + ("0" + d).slice(-2);
+        var evs = inMonth.filter(function (n) { return n.label === key; });
+        var c;
+        if (evs.length) {
+          c = el("button", "cal-day has-ev " + (CAL_COLORS[evs[0].cat] || "c-etc"));
+          c.type = "button";
+          c.setAttribute("data-day", key);
+          c.setAttribute("aria-pressed", state.day === key ? "true" : "false");
+          c.setAttribute("aria-label", m + "월 " + d + "일 소식 " + evs.length + "건");
+          c.title = evs.map(function (n) { return "[" + n.cat + "] " + n.text; }).join("\n");
+          (function (key) {
+            c.addEventListener("click", function () { state.day = state.day === key ? "" : key; state.month = ""; state.all = false; drawNews(); });
+          })(key);
+          c.appendChild(el("span", "cal-num", String(d)));
+          if (evs.length > 1) c.appendChild(el("span", "cal-many", String(evs.length)));
+        } else {
+          c = el("span", "cal-day", String(d));
+        }
+        if (key === todayKey) c.classList.add("is-today");
+        grid.appendChild(c);
+      }
+      box.appendChild(grid);
+      var foot = el("div", "cal-foot");
+      var monthOnly = inMonth.filter(function (n) { return n.label.length === 7; }).length;
+      if (inMonth.length) {
+        var mb = el("button", "cal-month" + (state.month === cal.cur ? " on" : ""), "이달 소식 " + inMonth.length + "건 보기");
+        mb.type = "button";
+        mb.addEventListener("click", function () { state.month = state.month === cal.cur ? "" : cal.cur; state.day = ""; state.all = false; drawNews(); });
+        foot.appendChild(mb);
+        if (monthOnly) foot.appendChild(el("p", "cal-note", "그중 " + monthOnly + "건은 날짜를 달까지만 적어 달력에 칠하지 않았습니다."));
+      } else {
+        foot.appendChild(el("p", "cal-note", "이달에는 소식이 없습니다."));
+      }
+      var legend = el("ul", "cal-legend");
+      cats.forEach(function (ct) {
+        var li = el("li", null, ct);
+        li.insertBefore(el("span", "cal-sw " + (CAL_COLORS[ct] || "c-etc")), li.firstChild);
+        legend.appendChild(li);
+      });
+      foot.appendChild(legend);
+      box.appendChild(foot);
+    }
     drawNews();
     renderGallery(sec);
 

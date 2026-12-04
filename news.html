@@ -32,9 +32,15 @@
 
       <!-- 연구실 소식 -->
       <section class="sub-sec" data-sub-sec="news">
-        <div class="chips" id="newsFilter" role="group" aria-label="소식 거르기"></div>
-        <ul class="news-list" id="newsList"></ul>
-        <div class="more-row"><button class="btn btn-line" id="newsMore" type="button" hidden>더 보기</button></div>
+        <div class="news-layout">
+          <div class="news-main">
+            <div class="chips" id="newsFilter" role="group" aria-label="소식 거르기"></div>
+            <p class="news-scope" id="newsScope" hidden></p>
+            <ul class="news-list" id="newsList"></ul>
+            <div class="more-row"><button class="btn btn-line" id="newsMore" type="button" hidden>더 보기</button></div>
+          </div>
+          <aside class="news-cal" id="newsCal" aria-label="소식 달력"></aside>
+        </div>
       </section>
 
       <!-- 사진첩 -->

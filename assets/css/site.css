@@ -268,7 +268,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .chip[aria-pressed="true"] { background: var(--navy); border-color: var(--navy); color: #fff; }
 .chip-count { font-size: 13px; opacity: .7; margin-left: 2px; }
 .news-list { border-top: 2px solid var(--navy); }
-.news-item { display: grid; grid-template-columns: 92px 84px 1fr; align-items: baseline; gap: 16px; padding: 18px 4px; border-bottom: 1px solid var(--line); }
+.news-item { display: grid; grid-template-columns: 104px 84px 1fr; align-items: baseline; gap: 16px; padding: 18px 4px; border-bottom: 1px solid var(--line); }
 .news-date { font-weight: 700; color: var(--navy-2); font-variant-numeric: tabular-nums; }
 .news-cat { justify-self: start; font-size: 13px; font-weight: 700; padding: 3px 10px; border-radius: 6px; background: var(--green-soft); color: #0d5c37; white-space: nowrap; }
 .news-text { color: #2c3744; }
@@ -397,4 +397,43 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   .gallery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
   .lightbox-prev { left: 4px; }
   .lightbox-next { right: 4px; }
+}
+
+/* 소식 달력 */
+.news-layout { display: grid; grid-template-columns: minmax(0, 1fr) 292px; gap: 32px; align-items: start; }
+.news-main { min-width: 0; }
+.news-cal { position: sticky; top: calc(var(--bar-h) + 20px); padding: 18px 16px 16px; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+.news-scope { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: -8px 0 16px; font-weight: 700; color: var(--navy-2); }
+.news-scope-clear { font: inherit; font-size: 14px; font-weight: 600; padding: 4px 12px; border: 1px solid var(--line); border-radius: 999px; background: #fff; color: var(--green); cursor: pointer; }
+.cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.cal-title { font-family: var(--font-head); font-size: 18px; color: var(--navy); }
+.cal-nav { width: 34px; height: 34px; border: 1px solid var(--line); border-radius: 50%; background: #fff; color: var(--navy); font-size: 20px; line-height: 1; cursor: pointer; }
+.cal-nav:disabled { opacity: .3; cursor: default; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; text-align: center; }
+.cal-wd { font-size: 12px; font-weight: 700; color: var(--muted); padding: 2px 0 4px; }
+.cal-wd:first-child { color: #c0392b; }
+.cal-day { position: relative; display: grid; place-items: center; aspect-ratio: 1; font-size: 14px; color: var(--ink); border-radius: 8px; font-variant-numeric: tabular-nums; }
+.cal-day.has-ev { font: inherit; font-size: 14px; font-weight: 700; border: 0; color: #fff; cursor: pointer; transition: transform .15s, box-shadow .15s; }
+.cal-day.has-ev:hover, .cal-day.has-ev:focus-visible { transform: scale(1.08); box-shadow: 0 3px 10px rgba(16, 30, 48, .18); }
+.cal-day[aria-pressed="true"] { outline: 3px solid var(--navy); outline-offset: 1px; }
+.cal-day.is-today { box-shadow: inset 0 0 0 2px var(--navy); }
+.cal-many { position: absolute; top: -4px; right: -4px; min-width: 16px; height: 16px; padding: 0 3px; font-size: 10px; line-height: 16px; border-radius: 8px; background: var(--navy); color: #fff; }
+.c-talk { background: #00874a; }
+.c-paper { background: #2563eb; }
+.c-award { background: #d97706; }
+.c-event { background: #7c3aed; }
+.c-grad { background: #0e7490; }
+.c-etc { background: #64748b; }
+.cal-foot { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+.cal-month { font: inherit; font-size: 14px; font-weight: 700; width: 100%; padding: 8px 12px; border: 1px solid var(--green); border-radius: 8px; background: #fff; color: var(--green); cursor: pointer; }
+.cal-month.on { background: var(--green); color: #fff; }
+.cal-note { margin: 8px 0 0; font-size: 12px; color: var(--muted); }
+.cal-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 10px 0 0; padding: 0; list-style: none; font-size: 12px; color: var(--muted); }
+.cal-legend li { display: inline-flex; align-items: center; gap: 5px; }
+.cal-sw { width: 10px; height: 10px; border-radius: 3px; }
+@media (max-width: 1080px) {
+  .news-layout { grid-template-columns: minmax(0, 1fr); }
+  .news-cal { position: static; order: -1; min-width: 0; width: 100%; max-width: 420px; box-sizing: border-box; }
+  .cal-day { aspect-ratio: auto; height: 34px; }
+  .cal-foot { margin-top: 8px; padding-top: 8px; }
 }
