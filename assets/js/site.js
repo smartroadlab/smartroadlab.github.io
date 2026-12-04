@@ -35,6 +35,7 @@
       { id: "prog", label: "프로그램" }] },
     { page: "news", label: "소식", en: "News", subs: [
       { id: "news", label: "연구실 소식" },
+      { id: "gallery", label: "사진첩" },
       { id: "recruit", label: "대학원 모집" }] }
   ];
   /* 2026-12-04 까지 쓰던 한 쪽짜리 주소(index.html#칸)를 새 쪽으로 */
@@ -44,6 +45,7 @@
   };
 
   var NEWS_PAGE = 15;            // 소식 쪽은 처음에 이만큼, 「더 보기」로 나머지
+  var GALLERY_PAGE = 6;          // 사진첩은 처음에 행사 이만큼, 「더 보기」로 나머지
   var HOME_NEWS = 5;             // 홈의 최근 소식
   var HOME_PAPERS = 5;           // 홈의 최근 논문
   var PI_NAMES = /^(박제진|Je Jin Park|Jejin Park|Je-Jin Park|Park, Je-Jin)$/;
@@ -281,6 +283,7 @@
     markEmpty("members", "alumni", sec("졸업생").items.length === 0);
     kinds.forEach(function (k) { markEmpty("publications", k.key, k.rows.length === 0); });
     markEmpty("news", "recruit", sec("모집").items.length === 0 && field("모집", "안내") === "");
+    markEmpty("news", "gallery", galleryRows(sec).length === 0);
     Object.keys(empty).forEach(function (p) { empty[p] = empty[p].filter(function (v, i, a) { return a.indexOf(v) === i; }); });
     settleMenu(doc, empty);
     showSub(false);
@@ -608,6 +611,87 @@
     }).sort(function (a, b) { return (C.dateKey(b.date) - C.dateKey(a.date)) || (a.i - b.i); });
   }
 
+  /* 사진첩 : 연월 | 행사 이름 | 사진 경로 | 설명. 연월·행사 이름이 같은 줄을 게시글 하나로 묶고 최근 행사 먼저.
+     사진을 누르면 크게 보기(dialog), ← → 로 같은 행사 안에서 넘기고 Esc 로 닫는다. dialog 를 못 쓰면 사진 파일로 바로 간다 */
+  var LB = { post: null, i: 0 };
+  function showLightbox() {
+    var ph = LB.post.photos[LB.i], n = LB.post.photos.length;
+    $("lightboxImg").src = ph.src;
+    $("lightboxImg").alt = LB.post.title + " 사진 " + (LB.i + 1) + (ph.cap ? " : " + ph.cap : "");
+    $("lightboxCap").textContent = LB.post.title + " (" + (LB.i + 1) + "/" + n + ")" + (ph.cap ? " " + ph.cap : "");
+    $("lightboxPrev").hidden = $("lightboxNext").hidden = n < 2;
+  }
+  function stepLightbox(k) {
+    var n = LB.post.photos.length;
+    LB.i = (LB.i + k + n) % n;
+    showLightbox();
+  }
+  function openLightbox(post, i) {
+    var d = $("lightbox");
+    if (!d || typeof d.showModal !== "function") return false;
+    LB.post = post; LB.i = i;
+    showLightbox();
+    if (!d.open) d.showModal();
+    return true;
+  }
+  function galleryRows(sec) {
+    return sec("사진첩").items.filter(function (it) { return isPic(safeLocal(it[2] || "")); });
+  }
+  function renderGallery(sec) {
+    var rows = galleryRows(sec);
+    var posts = [], byKey = {};
+    rows.forEach(function (it) {
+      var key = (it[0] || "") + "|" + (it[1] || "");
+      if (!byKey[key]) { byKey[key] = { date: it[0] || "", title: it[1] || "", photos: [], order: posts.length }; posts.push(byKey[key]); }
+      byKey[key].photos.push({ src: safeLocal(it[2]), cap: it.slice(3).join(" ").trim() });
+    });
+    posts.sort(function (a, b) { return b.date.localeCompare(a.date) || a.order - b.order; });
+    var all = false;
+    function draw() {
+      var box = $("galleryList");
+      box.textContent = "";
+      (all ? posts : posts.slice(0, GALLERY_PAGE)).forEach(function (p) {
+        var art = el("article", "gallery-post");
+        var head = el("header", "gallery-head");
+        head.appendChild(el("time", "news-date", C.dateLabel(p.date)));
+        head.appendChild(el("h3", "gallery-title", p.title));
+        head.appendChild(el("span", "gallery-count", p.photos.length + "장"));
+        art.appendChild(head);
+        var grid = el("div", "gallery-grid");
+        p.photos.forEach(function (ph, i) {
+          var a = el("a", "gallery-item");
+          a.href = ph.src;
+          var im = el("img");
+          im.src = ph.src; im.loading = "lazy";
+          im.alt = p.title + " 사진 " + (i + 1) + (ph.cap ? " : " + ph.cap : "");
+          a.appendChild(im);
+          if (ph.cap) a.appendChild(el("span", "gallery-cap", ph.cap));
+          a.addEventListener("click", function (e) { if (openLightbox(p, i)) e.preventDefault(); });
+          grid.appendChild(a);
+        });
+        art.appendChild(grid);
+        box.appendChild(art);
+      });
+      var more = $("galleryMore");
+      more.hidden = posts.length <= GALLERY_PAGE;
+      more.textContent = all ? "접기" : "더 보기 (" + (posts.length - GALLERY_PAGE) + "개 행사)";
+      more.setAttribute("aria-expanded", all ? "true" : "false");
+    }
+    $("galleryMore").addEventListener("click", function () { all = !all; draw(); });
+    var d = $("lightbox");
+    if (d) {
+      $("lightboxPrev").addEventListener("click", function () { stepLightbox(-1); });
+      $("lightboxNext").addEventListener("click", function () { stepLightbox(1); });
+      $("lightboxClose").addEventListener("click", function () { d.close(); });
+      d.addEventListener("click", function (e) { if (e.target === d) d.close(); });
+      d.addEventListener("keydown", function (e) {
+        if (e.key === "ArrowLeft") stepLightbox(-1);
+        else if (e.key === "ArrowRight") stepLightbox(1);
+      });
+    }
+    draw();
+  }
+
   function renderNews(sec, field, markEmpty) {
     var news = sortedNews(sec);
     var cats = [];
@@ -653,6 +737,7 @@
     });
     $("newsFilter").hidden = cats.length < 2;
     drawNews();
+    renderGallery(sec);
 
     var rec = sec("모집").items;
     rec.forEach(function (it) {

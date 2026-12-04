@@ -37,6 +37,12 @@
         <div class="more-row"><button class="btn btn-line" id="newsMore" type="button" hidden>더 보기</button></div>
       </section>
 
+      <!-- 사진첩 -->
+      <section class="sub-sec" data-sub-sec="gallery">
+        <div class="gallery" id="galleryList"></div>
+        <div class="more-row"><button class="btn btn-line" id="galleryMore" type="button" hidden>더 보기</button></div>
+      </section>
+
       <!-- 대학원 모집 -->
       <section class="sub-sec" data-sub-sec="recruit">
         <div class="recruit">
@@ -52,6 +58,13 @@
     </div>
   </div>
 </main>
+
+<dialog class="lightbox" id="lightbox" aria-label="사진 크게 보기">
+  <figure class="lightbox-fig"><img id="lightboxImg" alt=""><figcaption id="lightboxCap"></figcaption></figure>
+  <button class="lightbox-btn lightbox-prev" id="lightboxPrev" type="button" aria-label="이전 사진"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <button class="lightbox-btn lightbox-next" id="lightboxNext" type="button" aria-label="다음 사진"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+  <button class="lightbox-btn lightbox-close" id="lightboxClose" type="button" aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+</dialog>
 
 <footer class="footer" id="footer"></footer>
 
