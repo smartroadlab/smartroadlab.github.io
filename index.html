@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>전남대학교 스마트도로연구실</title>
+  <meta name="description" content="전남대학교 스마트도로연구실(Smart Road Lab) : 도로공학, 도시방재공학, 모빌리티·AI 연구">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="theme-color" content="#0b1a2b">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="전남대학교 스마트도로연구실">
+  <meta property="og:description" content="도로공학 · 도시방재공학 · 모빌리티+AI">
+  <meta property="og:url" content="https://smartroadlab.github.io/">
+  <meta property="og:image" content="https://smartroadlab.github.io/assets/img/og.jpg">
+  <link rel="icon" href="assets/img/emblem.png">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body>
+
+<a class="skip" href="#about">본문 바로가기</a>
+
+<header class="topbar" id="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="#home" aria-label="스마트도로연구실 처음으로">
+      <img src="assets/img/emblem.png" alt="" width="34" height="34">
+      <span class="brand-text"><small>전남대학교</small><strong data-bind="연구실.이름">스마트도로연구실</strong></span>
+    </a>
+    <button class="menu-toggle" id="menuToggle" type="button" aria-expanded="false" aria-controls="gnb">
+      <span class="sr">메뉴</span><span class="bar"></span><span class="bar"></span><span class="bar"></span>
+    </button>
+    <nav class="gnb" id="gnb" aria-label="주 메뉴">
+      <a href="#about">연구분야</a>
+      <a href="#professor">지도교수</a>
+      <a href="#news">연구실 소식</a>
+      <a href="#members">구성원</a>
+      <a href="#contact">찾아오시는 길</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero" id="home">
+    <div class="wrap hero-inner">
+      <p class="hero-kicker" data-bind="연구실.소속"></p>
+      <h1 class="hero-title">
+        <span data-bind="연구실.이름">스마트도로연구실</span>
+        <em data-bind="연구실.영문"></em>
+      </h1>
+      <div class="hero-lead" data-paragraphs="연구실.소개"></div>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#about">연구분야 보기</a>
+        <a class="btn btn-ghost" href="#recruit">대학원 지원 안내</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="about">
+    <div class="wrap">
+      <header class="section-head">
+        <p class="eyebrow">Research</p>
+        <h2>연구분야</h2>
+      </header>
+      <div class="field-grid" id="fieldList"></div>
+
+      <div class="history" id="historyBlock">
+        <h3 class="sub-title">연구실 연혁</h3>
+        <ol class="timeline" id="historyList"></ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-soft" id="professor">
+    <div class="wrap">
+      <header class="section-head">
+        <p class="eyebrow">Professor</p>
+        <h2>지도교수</h2>
+      </header>
+      <article class="prof-card">
+        <div class="prof-photo" id="profPhoto"><img src="assets/img/emblem.png" alt=""></div>
+        <div class="prof-body">
+          <h3 class="prof-name"><span data-bind="지도교수.이름"></span><em data-bind="지도교수.영문"></em></h3>
+          <p class="prof-meta" id="profMeta"></p>
+          <div class="prof-links" id="profLinks"></div>
+          <div class="prof-cols">
+            <div id="careerBlock">
+              <h4>학력 및 경력</h4>
+              <ul class="dot-list" id="careerList"></ul>
+            </div>
+            <div id="profFieldBlock">
+              <h4>주요 연구분야</h4>
+              <ul class="dot-list" id="profFieldList"></ul>
+            </div>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="section" id="news">
+    <div class="wrap">
+      <header class="section-head">
+        <p class="eyebrow">News</p>
+        <h2>연구실 소식</h2>
+      </header>
+      <div class="chips" id="newsFilter" role="group" aria-label="소식 거르기"></div>
+      <ul class="news-list" id="newsList"></ul>
+      <div class="more-row"><button class="btn btn-line" id="newsMore" type="button" hidden>더 보기</button></div>
+    </div>
+  </section>
+
+  <section class="section section-soft" id="members">
+    <div class="wrap">
+      <header class="section-head">
+        <p class="eyebrow">Members</p>
+        <h2>구성원</h2>
+      </header>
+      <ul class="member-grid" id="memberList"></ul>
+
+      <div class="alumni" id="alumniBlock">
+        <h3 class="sub-title">졸업생</h3>
+        <ul class="alumni-list" id="alumniList"></ul>
+      </div>
+
+      <div class="recruit" id="recruit">
+        <div class="recruit-text">
+          <p class="eyebrow eyebrow-light">Join us</p>
+          <h3>함께 연구할 사람을 찾습니다</h3>
+          <p data-bind="모집.안내"></p>
+        </div>
+        <ul class="recruit-list" id="recruitList"></ul>
+        <p class="recruit-contact" id="recruitContact"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="contact">
+    <div class="wrap">
+      <header class="section-head">
+        <p class="eyebrow">Contact</p>
+        <h2>찾아오시는 길</h2>
+      </header>
+      <div class="contact-grid">
+        <a class="map-frame" id="mapLink" href="#contact">
+          <img id="mapImg" src="assets/img/map.png" alt="전남대학교 공과대학 3호관 위치 지도" loading="lazy" width="1020" height="521">
+        </a>
+        <div class="contact-card">
+          <h3 data-bind="연구실.이름">스마트도로연구실</h3>
+          <dl class="contact-dl" id="contactList"></dl>
+          <div class="contact-actions" id="mapButtons"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <p>© <span id="year"></span> 전남대학교 <span data-bind="연구실.이름">스마트도로연구실</span></p>
+    <p class="footer-sub"><span data-bind="찾아오시는 길.주소"></span> <span data-bind="찾아오시는 길.위치"></span></p>
+  </div>
+</footer>
+
+<div class="notice" id="loadError" hidden role="alert"></div>
+<noscript><div class="notice">이 홈페이지는 자바스크립트를 켜야 내용이 보입니다.</div></noscript>
+
+<script src="assets/js/content.js"></script>
+<script src="assets/js/site.js"></script>
+</body>
+</html>
