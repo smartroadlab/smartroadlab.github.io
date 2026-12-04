@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.github.com; img-src 'self' data: blob:; style-src 'self'; script-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>편집 화면 | 전남대학교 스마트도로연구실</title>
+  <link rel="icon" href="assets/img/emblem.png">
+  <link rel="stylesheet" href="assets/css/admin.css">
+</head>
+<body>
+<header class="ad-bar">
+  <a class="ad-home" href="index.html">스마트도로연구실 홈페이지</a>
+  <span class="ad-title">편집 화면</span>
+  <span class="ad-state" id="adState"></span>
+  <button class="ad-btn ad-ghost" id="adLockBtn" type="button" hidden>관리자 잠금 풀기</button>
+  <button class="ad-btn ad-ghost" id="adOut" type="button" hidden>나가기</button>
+</header>
+
+<main class="ad-main">
+  <!-- 들어가기 -->
+  <section class="ad-card ad-login" id="adLogin" hidden>
+    <h1>편집 화면 들어가기</h1>
+    <p class="ad-help">연구실에서 함께 쓰는 공용 암호를 넣습니다. 고친 내용은 저장을 누르면 GitHub 에 바로 올라가고 1~2분 뒤 홈페이지에 나옵니다.</p>
+    <label class="ad-field"><span>공용 암호</span><input id="adPass" type="password" autocomplete="current-password"></label>
+    <button class="ad-btn" id="adEnter" type="button">들어가기</button>
+    <p class="ad-msg" id="adLoginMsg" role="alert"></p>
+    <button class="ad-link" id="adShowReg" type="button">열쇠 등록·바꾸기</button>
+  </section>
+
+  <!-- 열쇠 등록 -->
+  <section class="ad-card ad-reg" id="adReg" hidden>
+    <h1>열쇠 등록·바꾸기</h1>
+    <p class="ad-help">GitHub 에서 이 저장소(smartroadlab.github.io)만 고칠 수 있는 토큰을 만들어 넣습니다(README 「편집 화면」). 토큰은 공용 암호로 잠가 저장소의 assets/edit-key.json 에 두고, 토큰 원문은 어디에도 남지 않습니다. 열쇠가 만료되었거나 암호를 바꿀 때도 여기서 다시 등록합니다.</p>
+    <label class="ad-field"><span>GitHub 토큰</span><input id="regToken" type="password" autocomplete="off" spellcheck="false"></label>
+    <label class="ad-field"><span>공용 암호(12자 이상, 문장처럼 길게)</span><input id="regPass" type="password" autocomplete="new-password"></label>
+    <label class="ad-field"><span>공용 암호 한 번 더</span><input id="regPass2" type="password" autocomplete="new-password"></label>
+    <label class="ad-field"><span>관리자 암호(8자 이상, 연구분야·소개·지도교수·모집 잠금용)</span><input id="regAdmin" type="password" autocomplete="new-password"></label>
+    <label class="ad-field"><span>관리자 암호 한 번 더</span><input id="regAdmin2" type="password" autocomplete="new-password"></label>
+    <button class="ad-btn" id="adRegister" type="button">등록</button>
+    <p class="ad-msg" id="adRegMsg" role="alert"></p>
+    <button class="ad-link" id="adShowLogin" type="button">들어가기로 돌아가기</button>
+  </section>
+
+  <!-- 관리자 잠금 풀기 -->
+  <section class="ad-card ad-unlock" id="adUnlock" hidden>
+    <h2>관리자 잠금 풀기</h2>
+    <p class="ad-help">연구분야·소개·지도교수·모집 칸은 관리자 암호를 넣어야 고칠 수 있습니다. 실수로 고치는 것을 막는 잠금입니다.</p>
+    <label class="ad-field"><span>관리자 암호</span><input id="adAdminPass" type="password" autocomplete="off"></label>
+    <button class="ad-btn" id="adUnlockGo" type="button">풀기</button>
+    <button class="ad-btn ad-ghost" id="adUnlockCancel" type="button">닫기</button>
+    <p class="ad-msg" id="adUnlockMsg" role="alert"></p>
+  </section>
+
+  <!-- 편집 -->
+  <div class="ad-editor" id="adEditor" hidden>
+    <nav class="ad-nav" id="adNav" aria-label="칸 목록"></nav>
+    <section class="ad-panel" id="adPanel" aria-live="polite"></section>
+  </div>
+
+  <div class="ad-savebar" id="adSaveBar" hidden>
+    <span class="ad-changes" id="adChanges">바뀐 것 없음</span>
+    <button class="ad-btn ad-ghost" id="adReload" type="button">다시 불러오기</button>
+    <button class="ad-btn" id="adSave" type="button" disabled>저장</button>
+    <p class="ad-msg" id="adSaveMsg" role="alert"></p>
+  </div>
+</main>
+
+<noscript><p class="ad-card">편집 화면은 자바스크립트를 켜야 쓸 수 있습니다.</p></noscript>
+<script src="assets/js/content.js"></script>
+<script src="assets/js/admin.js"></script>
+</body>
+</html>
