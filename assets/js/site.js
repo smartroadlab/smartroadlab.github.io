@@ -454,13 +454,14 @@
     });
     markEmpty("members", "professor", field("지도교수", "이름") === "");
 
-    /* 구성원 : 이름 | 직함 | 소속·과정 | 이메일 | 사진. 넷째 칸부터는 꼴(이메일·그림 경로)로 알아본다.
-       직함에 「교수」가 들어가면 연구교수 칸, 나머지는 대학원생 칸 */
+    /* 구성원 : 이름 | 직함 | 소속·과정 | 이메일 | 사진 | 관심분야. 이메일·사진은 꼴(주소·그림 경로)로 알아보고,
+       관심분야는 여섯째 칸(쉼표로 나눔). 직함에 「교수」가 들어가면 연구교수 칸, 나머지는 대학원생 칸 */
     sec("구성원").items.forEach(function (it) {
-      var rest = it.slice(3);
+      var rest = it.slice(3, 5);
+      var interest = (it[5] || "").split(/\s*,\s*/).filter(Boolean).join(" · ");
       var row = personRow(it[0] || "", {
         badge: it[1],
-        lines: [["", it[2], "person-info"]],
+        lines: [["", it[2], "person-info"], ["관심분야", interest, "person-interest"]],
         mail: (rest.filter(isEmail)[0] || "").trim(),
         pic: rest.map(safeLocal).filter(isPic)[0] || ""
       });
