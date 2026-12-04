@@ -198,12 +198,23 @@
     });
     hideIfEmpty($("memberList"), members.length > 0);
 
-    var alumni = sec("졸업생").items;
+    /* 졸업생 : 이름 | 학위 | 졸업 연월 | 학과 | 학위논문 | 지금 하는 곳. 박사 → 석사 → 수료, 그 안에서 최근 졸업 먼저 */
+    var alumni = sec("졸업생").items.slice();
+    function degreeRank(d) { d = d || ""; return /수료/.test(d) ? 2 : /박사/.test(d) ? 0 : 1; }
+    alumni.sort(function (a, b) {
+      var r = degreeRank(a[1]) - degreeRank(b[1]);
+      if (r) return r;
+      return (b[2] || "").localeCompare(a[2] || "");
+    });
     alumni.forEach(function (it) {
       var li = el("li", "alumnus");
-      li.appendChild(el("strong", null, it[0] || ""));
-      var rest = it.slice(1).filter(Boolean).join(" · ");
-      if (rest) li.appendChild(el("span", null, rest));
+      var head = el("p", "alumnus-head");
+      head.appendChild(el("strong", null, it[0] || ""));
+      var meta = [it[1], it[2], it[3]].filter(Boolean).join(" · ");
+      if (meta) head.appendChild(el("span", "alumnus-meta", meta));
+      li.appendChild(head);
+      if (it[4]) li.appendChild(el("p", "alumnus-thesis", "학위논문 : " + it[4]));
+      if (it[5]) li.appendChild(el("p", "alumnus-now", "근무 : " + it[5]));
       $("alumniList").appendChild(li);
     });
     hideIfEmpty($("alumniBlock"), alumni.length > 0);
