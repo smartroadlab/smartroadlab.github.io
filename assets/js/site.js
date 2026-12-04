@@ -267,7 +267,6 @@
     });
 
     var kinds = achKinds(sec);
-    each("[data-stats]", function (box) { drawStats(box, kinds); });
 
     if (PAGE === "index") renderHome(sec, kinds);
     if (PAGE === "about") renderAbout(sec, field);
@@ -292,19 +291,6 @@
   }
 
   function isFaculty(it) { return /교수/.test(it[1] || ""); }
-
-  /* 숫자로 보는 연구실 : 연구실적 종류별 수 */
-  function drawStats(box, kinds) {
-    var want = (box.getAttribute("data-stats") || "").split(",");
-    kinds.filter(function (k) { return want.indexOf(k.key) !== -1 && k.rows.length; }).forEach(function (k) {
-      var a = link("publications.html#" + k.key, "stat");
-      a.setAttribute("data-key", k.key);
-      a.appendChild(el("span", "stat-num", String(k.rows.length)));
-      a.appendChild(el("span", "stat-label", k.label));
-      box.appendChild(a);
-    });
-    hideIfEmpty(box, box.children.length > 0);
-  }
 
   function fieldParts(it) {
     return {
@@ -482,24 +468,41 @@
       $(isFaculty(it) ? "facultyList" : "studentList").appendChild(row);
     });
 
-    /* 졸업생 : 이름 | 학위 | 졸업 연월 | 학과 | 학위논문 | 지금 하는 곳. 박사 → 석사 → 수료, 그 안에서 최근 졸업 먼저 */
+    /* 졸업생 : 이름 | 학위 | 졸업 연월 | 학과 | 학위논문 | 지금 하는 곳. 박사 → 석사 → 수료, 그 안에서 최근 졸업 먼저.
+       같은 이름이 두 줄(석사와 박사를 모두 여기서 받음)이면 한 사람으로 합쳐 높은 학위 묶음에 둔다 */
     var groups = [["박사", []], ["석사", []], ["수료", []]];
     function rank(d) { d = d || ""; return /수료/.test(d) ? 2 : /박사/.test(d) ? 0 : 1; }
-    sec("졸업생").items.forEach(function (it) { groups[rank(it[1])][1].push(it); });
+    var people = [], byName = {};
+    sec("졸업생").items.forEach(function (it) {
+      var name = it[0] || "";
+      if (!byName[name]) { byName[name] = []; people.push(name); }
+      byName[name].push(it);
+    });
+    people.forEach(function (name) {
+      var rs = byName[name].slice().sort(function (a, b) { return (rank(a[1]) - rank(b[1])) || (b[2] || "").localeCompare(a[2] || ""); });
+      groups[rank(rs[0][1])][1].push(rs);
+    });
     groups.forEach(function (g) {
       if (!g[1].length) return;
-      g[1].sort(function (a, b) { return (b[2] || "").localeCompare(a[2] || ""); });
+      g[1].sort(function (a, b) { return (b[0][2] || "").localeCompare(a[0][2] || ""); });
       var box = el("div", "alumni-group");
       box.setAttribute("data-group", g[0]);
       var h = el("h3", "group-title", g[0]);
       h.appendChild(el("span", "group-count", String(g[1].length)));
       box.appendChild(h);
       var ul = el("ul", "person-list alumni-list");
-      g[1].forEach(function (it) {
-        var meta = [it[2] ? C.dateLabel(it[2]) + " " + (rank(it[1]) === 2 ? "수료" : "졸업") : "", it[3]].filter(Boolean).join(" · ");
-        var row = personRow(it[0] || "", {
-          badge: it[1],
-          lines: [["", meta, "person-info"], ["학위논문", it[4], "person-thesis"], ["근무", it[5], "person-now"]]
+      g[1].forEach(function (rs) {
+        var two = rs.length > 1, lines = [];
+        rs.forEach(function (it) {
+          var when = it[2] ? C.dateLabel(it[2]) + " " + (two ? it[1] + " " : "") + (rank(it[1]) === 2 ? "수료" : "졸업") : "";
+          lines.push(["", [when, it[3]].filter(Boolean).join(" · "), "person-info"]);
+          lines.push([two ? it[1] + " 논문" : "학위논문", it[4], "person-thesis"]);
+        });
+        var now = rs.map(function (it) { return it[5] || ""; }).filter(Boolean)[0];
+        lines.push(["근무", now, "person-now"]);
+        var row = personRow(rs[0][0] || "", {
+          badge: rs.map(function (it) { return it[1]; }).reverse().join("·"),
+          lines: lines
         });
         row.classList.add("alumnus");
         ul.appendChild(row);
@@ -526,7 +529,7 @@
       { key: "pat", label: "특허", rows: sec("특허").items,
         item: function (it) { return { date: it[0], title: it[2], venue: [it[1], it[3]].filter(Boolean).join(" "), authors: it[4] }; } },
       { key: "prog", label: "프로그램", rows: sec("프로그램").items,
-        item: function (it) { return { date: it[0], title: it[1], venue: it[2] }; } }
+        item: function (it) { return { date: it[0], title: it[1], venue: it[2], pic: it[3] }; } }
     ];
   }
 
@@ -579,6 +582,18 @@
           meta.appendChild(a);
         }
         if (meta.childNodes.length) body.appendChild(meta);
+        /* 프로그램 화면 그림 : 누르면 원본 크기로 */
+        var pic = safeLocal(o.pic);
+        if (pic && isPic(pic)) {
+          var fig = el("figure", "ach-shot");
+          var big = link(pic, "ach-shot-link");
+          big.target = "_blank"; big.rel = "noopener";
+          var im = el("img");
+          im.src = pic; im.alt = (o.title || "") + " 화면"; im.loading = "lazy"; im.width = 1200; im.height = 750;
+          big.appendChild(im);
+          fig.appendChild(big);
+          body.appendChild(fig);
+        }
         li.appendChild(body);
         ol.appendChild(li);
       });
