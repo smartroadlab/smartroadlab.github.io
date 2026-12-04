@@ -18,31 +18,13 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
   <link rel="stylesheet" href="assets/css/site.css">
 </head>
-<body>
+<body data-page="index">
 
-<a class="skip" href="#about">본문 바로가기</a>
+<a class="skip" href="#main">본문 바로가기</a>
+<header class="topbar" id="topbar"></header>
 
-<header class="topbar" id="topbar">
-  <div class="wrap topbar-inner">
-    <a class="brand" href="#home" aria-label="전남대학교 스마트도로연구실 처음으로">
-      <img src="assets/img/signature.png" alt="전남대학교 스마트도로연구실" width="466" height="96">
-    </a>
-    <button class="menu-toggle" id="menuToggle" type="button" aria-expanded="false" aria-controls="gnb">
-      <span class="sr">메뉴</span><span class="bar"></span><span class="bar"></span><span class="bar"></span>
-    </button>
-    <nav class="gnb" id="gnb" aria-label="주 메뉴">
-      <a href="#about">연구분야</a>
-      <a href="#professor">지도교수</a>
-      <a href="#achievements">연구실적</a>
-      <a href="#news">연구실 소식</a>
-      <a href="#members">구성원</a>
-      <a href="#contact">찾아오시는 길</a>
-    </nav>
-  </div>
-</header>
-
-<main>
-  <section class="hero" id="home">
+<main id="main">
+  <section class="hero">
     <div class="wrap hero-inner">
       <p class="hero-kicker" data-bind="연구실.소속"></p>
       <h1 class="hero-title">
@@ -51,130 +33,71 @@
       </h1>
       <div class="hero-lead" data-paragraphs="연구실.소개"></div>
       <div class="hero-actions">
-        <a class="btn btn-primary" href="#about">연구분야 보기</a>
-        <a class="btn btn-ghost" href="#recruit">대학원 지원 안내</a>
+        <a class="btn btn-primary" href="research.html">연구분야 보기</a>
+        <a class="btn btn-ghost" href="news.html#recruit">대학원 지원 안내</a>
       </div>
     </div>
   </section>
 
-  <section class="section" id="about">
+  <section class="home-sec" id="homeFieldBlock">
     <div class="wrap">
-      <header class="section-head">
+      <header class="home-head">
         <p class="eyebrow">Research</p>
         <h2>연구분야</h2>
+        <a class="home-more" href="research.html">전체 보기</a>
       </header>
-      <div class="field-grid" id="fieldList"></div>
+      <div class="home-fields" id="homeFields"></div>
+    </div>
+  </section>
 
-      <div class="history" id="historyBlock">
-        <h3 class="sub-title">연구실 연혁</h3>
-        <ol class="timeline" id="historyList"></ol>
+  <section class="home-sec home-soft">
+    <div class="wrap home-cols">
+      <div class="home-col" id="homeNewsBlock">
+        <header class="home-head">
+          <p class="eyebrow">News</p>
+          <h2>연구실 소식</h2>
+          <a class="home-more" href="news.html">전체 보기</a>
+        </header>
+        <ul class="brief-list" id="homeNews"></ul>
+      </div>
+      <div class="home-col" id="homePaperBlock">
+        <header class="home-head">
+          <p class="eyebrow">Publications</p>
+          <h2>최근 논문</h2>
+          <a class="home-more" href="publications.html">전체 보기</a>
+        </header>
+        <ul class="brief-list" id="homePapers"></ul>
       </div>
     </div>
   </section>
 
-  <section class="section section-soft" id="professor">
+  <section class="home-sec">
     <div class="wrap">
-      <header class="section-head">
-        <p class="eyebrow">Professor</p>
-        <h2>지도교수</h2>
-      </header>
-      <article class="prof-card">
-        <div class="prof-photo" id="profPhoto"><img src="assets/img/emblem.png" alt=""></div>
-        <div class="prof-body">
-          <h3 class="prof-name"><span data-bind="지도교수.이름"></span><em data-bind="지도교수.영문"></em></h3>
-          <p class="prof-meta" id="profMeta"></p>
-          <div class="prof-links" id="profLinks"></div>
-          <div class="prof-cols">
-            <div id="careerBlock">
-              <h4>학력 및 경력</h4>
-              <ul class="dot-list" id="careerList"></ul>
-            </div>
-            <div id="profFieldBlock">
-              <h4>주요 연구분야</h4>
-              <ul class="dot-list" id="profFieldList"></ul>
-            </div>
-          </div>
-        </div>
-      </article>
-    </div>
-  </section>
-
-  <section class="section" id="achievements">
-    <div class="wrap">
-      <header class="section-head">
+      <header class="home-head">
         <p class="eyebrow">Achievements</p>
-        <h2>연구실적</h2>
-        <p class="section-note" data-bind="연구실적.안내"></p>
+        <h2>숫자로 보는 연구실</h2>
+        <a class="home-more" href="publications.html">연구실적</a>
       </header>
-      <div class="ach-tabs" id="achTabs" role="group" aria-label="연구실적 종류"></div>
-      <div class="ach-panel" id="achPanel" aria-live="polite"></div>
-      <div class="more-row"><button class="btn btn-line" id="achMore" type="button" hidden>더 보기</button></div>
+      <div class="stats" data-stats="intl,dom,talk,proj"></div>
     </div>
   </section>
 
-  <section class="section section-soft" id="news">
-    <div class="wrap">
-      <header class="section-head">
-        <p class="eyebrow">News</p>
-        <h2>연구실 소식</h2>
-      </header>
-      <div class="chips" id="newsFilter" role="group" aria-label="소식 거르기"></div>
-      <ul class="news-list" id="newsList"></ul>
-      <div class="more-row"><button class="btn btn-line" id="newsMore" type="button" hidden>더 보기</button></div>
-    </div>
-  </section>
-
-  <section class="section" id="members">
-    <div class="wrap">
-      <header class="section-head">
-        <p class="eyebrow">Members</p>
-        <h2>구성원</h2>
-      </header>
-      <ul class="member-grid" id="memberList"></ul>
-
-      <div class="alumni" id="alumniBlock">
-        <h3 class="sub-title">졸업생·수료생</h3>
-        <ul class="alumni-list" id="alumniList"></ul>
+  <section class="home-band">
+    <div class="wrap home-band-inner">
+      <div>
+        <p class="eyebrow eyebrow-light">Join us</p>
+        <h2>함께 연구할 사람을 찾습니다</h2>
+        <p class="home-band-text" data-bind="모집.안내"></p>
       </div>
-
-      <div class="recruit" id="recruit">
-        <div class="recruit-text">
-          <p class="eyebrow eyebrow-light">Join us</p>
-          <h3>함께 연구할 사람을 찾습니다</h3>
-          <p data-bind="모집.안내"></p>
-        </div>
-        <ul class="recruit-list" id="recruitList"></ul>
-        <p class="recruit-contact" id="recruitContact"></p>
-      </div>
-    </div>
-  </section>
-
-  <section class="section section-soft" id="contact">
-    <div class="wrap">
-      <header class="section-head">
-        <p class="eyebrow">Contact</p>
-        <h2>찾아오시는 길</h2>
-      </header>
-      <div class="contact-grid">
-        <a class="map-frame" id="mapLink" href="#contact">
-          <img id="mapImg" src="assets/img/map.png" alt="전남대학교 공과대학 3호관 위치 지도" loading="lazy" width="1020" height="521">
-        </a>
-        <div class="contact-card">
-          <h3 data-bind="연구실.이름">스마트도로연구실</h3>
-          <dl class="contact-dl" id="contactList"></dl>
-          <div class="contact-actions" id="mapButtons"></div>
-        </div>
+      <div class="home-band-actions">
+        <a class="btn btn-primary" href="news.html#recruit">대학원 모집</a>
+        <a class="btn btn-ghost" href="about.html#contact">찾아오시는 길</a>
       </div>
     </div>
   </section>
 </main>
 
-<footer class="footer">
-  <div class="wrap footer-inner">
-    <p>© <span id="year"></span> 전남대학교 <span data-bind="연구실.이름">스마트도로연구실</span></p>
-    <p class="footer-sub"><span data-bind="찾아오시는 길.주소"></span> <span data-bind="찾아오시는 길.위치"></span></p>
-  </div>
-</footer>
+<footer class="footer" id="footer"></footer>
 
 <div class="notice" id="loadError" hidden role="alert"></div>
 <noscript><div class="notice">이 홈페이지는 자바스크립트를 켜야 내용이 보입니다.</div></noscript>

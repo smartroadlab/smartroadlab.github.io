@@ -1,13 +1,55 @@
 /*
  * content.txt 를 읽어 화면을 채운다. 글은 모두 textContent 로 넣어 꼴이 깨지지 않게 한다.
- * 내용은 content.txt 에서만 고친다. 이 파일은 손댈 일이 없다.
+ * 내용은 content.txt 에서만 고친다. 메뉴(쪽·하위 칸)는 아래 MENU 한 곳에만 있다.
+ *
+ * 쪽 구성 : index.html(홈) + 메뉴 쪽 다섯. 메뉴 쪽은 「쪽.html#하위칸」 꼴 주소로 하위 칸 하나씩 보여 준다.
+ * 머리글·펼침 메뉴·왼쪽 하위 메뉴·현재 위치·바닥글은 모든 쪽에서 이 파일이 똑같이 그린다.
  */
-(function () {
+(function (root, factory) {
+  var api = factory();
+  if (typeof module === "object" && module.exports) module.exports = api;   // 검사 스크립트가 MENU 를 읽을 때
+  else api.start();
+}(typeof self !== "undefined" ? self : this, function () {
   "use strict";
 
-  var NEWS_PAGE = 8;            // 소식은 처음에 이만큼만 보이고 「더 보기」로 나머지
-  var C = window.SRLContent;
-  var $ = function (id) { return document.getElementById(id); };
+  var LAB = "전남대학교 스마트도로연구실";
+  /* subs 가 문자열이면 그 이름의 content.txt 칸 목록에서 하위 칸을 만든다(연구분야 이름이 곧 하위 메뉴) */
+  var MENU = [
+    { page: "about", label: "연구실 소개", en: "About", subs: [
+      { id: "intro", label: "소개" },
+      { id: "history", label: "연혁" },
+      { id: "contact", label: "찾아오시는 길" }] },
+    { page: "research", label: "연구분야", en: "Research", subs: "연구분야" },
+    { page: "members", label: "구성원", en: "Members", subs: [
+      { id: "professor", label: "지도교수" },
+      { id: "faculty", label: "연구교수" },
+      { id: "students", label: "대학원생" },
+      { id: "alumni", label: "졸업생·수료생" }] },
+    { page: "publications", label: "연구실적", en: "Publications", subs: [
+      { id: "intl", label: "국외 논문" },
+      { id: "dom", label: "국내 논문" },
+      { id: "talk", label: "학술발표" },
+      { id: "proj", label: "연구과제" },
+      { id: "book", label: "저서" },
+      { id: "pat", label: "특허" },
+      { id: "prog", label: "프로그램" }] },
+    { page: "news", label: "소식", en: "News", subs: [
+      { id: "news", label: "연구실 소식" },
+      { id: "recruit", label: "대학원 모집" }] }
+  ];
+  /* 2026-12-04 까지 쓰던 한 쪽짜리 주소(index.html#칸)를 새 쪽으로 */
+  var OLD_HASH = {
+    about: "research.html", professor: "members.html#professor", achievements: "publications.html",
+    news: "news.html#news", members: "members.html#students", recruit: "news.html#recruit", contact: "about.html#contact"
+  };
+
+  var NEWS_PAGE = 15;            // 소식 쪽은 처음에 이만큼, 「더 보기」로 나머지
+  var HOME_NEWS = 5;             // 홈의 최근 소식
+  var HOME_PAPERS = 5;           // 홈의 최근 논문
+  var PI_NAMES = /^(박제진|Je Jin Park|Jejin Park|Je-Jin Park|Park, Je-Jin)$/;
+
+  var C, $ = function (id) { return document.getElementById(id); };
+  var PAGE = "", CUR = null, SUBS = [];
 
   function el(tag, cls, text) {
     var n = document.createElement(tag);
@@ -15,7 +57,7 @@
     if (text !== undefined && text !== null) n.textContent = text;
     return n;
   }
-
+  function link(href, cls, text) { var a = el("a", cls, text); a.href = href; return a; }
   /* 사람이 붙여 넣은 주소에 한글·빈칸이 있으면 인코딩. http(s) 만 받음 */
   function safeUrl(u) {
     u = String(u || "").trim();
@@ -29,60 +71,292 @@
     return p;
   }
   function isEmail(s) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(s || "").trim()); }
-
+  function isPic(s) { return /\.(jpe?g|png|webp)$/i.test(String(s || "").trim()); }
   function linkBtn(label, href, cls) {
-    var a = el("a", "btn " + (cls || "btn-line"), label);
-    a.href = href;
+    var a = link(href, "btn " + (cls || "btn-line"), label);
     if (/^https?:/.test(href)) { a.target = "_blank"; a.rel = "noopener"; }
     return a;
   }
-
   function hideIfEmpty(block, hasContent) { if (block) block.hidden = !hasContent; }
+  function each(sel, fn, scope) { Array.prototype.forEach.call((scope || document).querySelectorAll(sel), fn); }
 
+  /* ---------- 머리글·바닥글 : 모든 쪽 같음 ---------- */
+  function subHref(m, s) { return m.page + ".html#" + s.id; }
+
+  function drawHeader() {
+    var bar = $("topbar");
+    var inner = el("div", "wrap topbar-inner");
+    var brand = link("index.html", "brand");
+    brand.setAttribute("aria-label", LAB + " 홈");
+    var logo = el("img");
+    logo.src = "assets/img/signature.png"; logo.alt = LAB; logo.width = 466; logo.height = 96;
+    brand.appendChild(logo);
+    inner.appendChild(brand);
+
+    var toggle = el("button", "menu-toggle");
+    toggle.id = "menuToggle"; toggle.type = "button";
+    toggle.setAttribute("aria-expanded", "false"); toggle.setAttribute("aria-controls", "gnb");
+    toggle.appendChild(el("span", "sr", "메뉴"));
+    for (var i = 0; i < 3; i++) toggle.appendChild(el("span", "bar"));
+    inner.appendChild(toggle);
+
+    var nav = el("nav", "gnb");
+    nav.id = "gnb"; nav.setAttribute("aria-label", "주 메뉴");
+    var ul = el("ul", "gnb-list");
+    MENU.forEach(function (m) {
+      var li = el("li", "gnb-item");
+      li.setAttribute("data-page", m.page);
+      var top = link(m.page + ".html", "gnb-top", m.label);
+      if (m.page === PAGE) { top.classList.add("on"); top.setAttribute("aria-current", "page"); }
+      li.appendChild(top);
+      var sub = el("ul", "gnb-sub");
+      sub.setAttribute("data-page", m.page);
+      fillSubList(sub, m, "gnb-sub-link");
+      li.appendChild(sub);
+      ul.appendChild(li);
+    });
+    nav.appendChild(ul);
+    inner.appendChild(nav);
+    bar.appendChild(inner);
+
+    var setMenu = function (open) {
+      document.body.classList.toggle("menu-open", open);
+      toggle.setAttribute("aria-expanded", open ? "true" : "false");
+    };
+    toggle.addEventListener("click", function () { setMenu(!document.body.classList.contains("menu-open")); });
+    nav.addEventListener("click", function (e) { if (e.target.closest("a")) setMenu(false); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") setMenu(false); });
+    var onScroll = function () { bar.classList.toggle("solid", window.scrollY > 10); };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+  }
+
+  /* 펼침 메뉴·왼쪽 메뉴에 하위 칸 링크를 넣는다. 연구분야처럼 content.txt 로 정해지는 것은 읽은 뒤에 채운다 */
+  function fillSubList(ul, m, cls) {
+    ul.textContent = "";
+    if (typeof m.subs === "string") return;
+    m.subs.forEach(function (s) {
+      var li = el("li");
+      li.setAttribute("data-sub", s.id);
+      li.appendChild(link(subHref(m, s), cls, s.label));
+      ul.appendChild(li);
+    });
+  }
+
+  function drawFooter() {
+    var f = $("footer");
+    var w = el("div", "wrap footer-inner");
+    var left = el("div", "footer-main");
+    left.appendChild(el("p", "footer-name", LAB));
+    var addr = el("p", "footer-line");
+    [["주소", "찾아오시는 길.주소"], ["위치", "찾아오시는 길.위치"]].forEach(function (x) {
+      var s = el("span", "footer-item");
+      s.setAttribute("data-bind", x[1]);
+      addr.appendChild(s);
+    });
+    left.appendChild(addr);
+    var tel = el("p", "footer-line");
+    [["전화", "찾아오시는 길.전화"], ["팩스", "찾아오시는 길.팩스"]].forEach(function (x) {
+      var s = el("span", "footer-item");
+      s.appendChild(el("span", "footer-key", x[0]));
+      var v = el("span", null);
+      v.setAttribute("data-bind", x[1]);
+      s.appendChild(v);
+      tel.appendChild(s);
+    });
+    left.appendChild(tel);
+    w.appendChild(left);
+    var nav = el("nav", "footer-nav");
+    nav.setAttribute("aria-label", "바닥 메뉴");
+    MENU.forEach(function (m) { nav.appendChild(link(m.page + ".html", null, m.label)); });
+    w.appendChild(nav);
+    var copy = el("p", "footer-copy");
+    copy.appendChild(document.createTextNode("© "));
+    copy.appendChild(el("span", null, String(new Date().getFullYear())));
+    copy.appendChild(document.createTextNode(" " + LAB));
+    w.appendChild(copy);
+    f.appendChild(w);
+  }
+
+  /* ---------- 메뉴 쪽의 틀 : 쪽 머리, 왼쪽 하위 메뉴, 현재 위치 ---------- */
+  function drawFrame() {
+    var m = CUR;
+    var hero = $("pageHero");
+    var hw = el("div", "wrap");
+    hw.appendChild(el("p", "page-hero-en", m.en));
+    hw.appendChild(el("h1", "page-hero-title", m.label));
+    hero.appendChild(hw);
+
+    var lnb = $("lnb");
+    lnb.appendChild(el("p", "lnb-head", m.label));
+    var ul = el("ul", "lnb-list");
+    ul.setAttribute("data-page", m.page);
+    fillSubList(ul, m, "lnb-link");
+    lnb.appendChild(ul);
+  }
+
+  /* content.txt 를 읽은 뒤 : 연구분야 하위 칸을 채우고, 내용이 빈 하위 칸은 메뉴에서 숨긴다 */
+  function settleMenu(doc, emptySubs) {
+    MENU.forEach(function (m) {
+      if (typeof m.subs === "string") {
+        var rows = (doc.sections[m.subs] || { items: [] }).items;
+        m.subs = rows.map(function (it, i) { return { id: "field-" + (i + 1), label: it[0] || "" }; });
+        each('ul[data-page="' + m.page + '"]', function (ul) {
+          fillSubList(ul, m, ul.classList.contains("lnb-list") ? "lnb-link" : "gnb-sub-link");
+        });
+      }
+      m.subs.forEach(function (s) {
+        s.hidden = (emptySubs[m.page] || []).indexOf(s.id) !== -1;
+        each('ul[data-page="' + m.page + '"] li[data-sub="' + s.id + '"]', function (li) { li.hidden = s.hidden; });
+      });
+    });
+    if (CUR) SUBS = CUR.subs.filter(function (s) { return !s.hidden; });
+  }
+
+  /* 주소의 #하위칸 을 보여 준다. 처음 열 때 없는 칸이면 첫 칸.
+     쪽 안에서 # 만 바뀔 때(본문 바로가기 #content 등) 하위 칸이 아닌 이름이면 지금 칸을 그대로 둔다 */
+  function showSub(scroll, onHashChange) {
+    if (!CUR || !SUBS.length) return;
+    var want = decodeURIComponent(location.hash.slice(1));
+    var hit = SUBS.filter(function (s) { return s.id === want; })[0];
+    if (!hit && want && onHashChange) return;
+    var sub = hit || SUBS[0];
+    each("[data-sub-sec]", function (sec) { sec.hidden = sec.getAttribute("data-sub-sec") !== sub.id; });
+    each("#lnb li[data-sub]", function (li) {
+      var on = li.getAttribute("data-sub") === sub.id;
+      li.classList.toggle("on", on);
+      var a = li.querySelector("a");
+      if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+    });
+    $("pageTitle").textContent = sub.label;
+    var cr = $("crumbs");
+    cr.textContent = "";
+    var ol = el("ol");
+    var a1 = el("li"); a1.appendChild(link("index.html", null, "홈")); ol.appendChild(a1);
+    var a2 = el("li"); a2.appendChild(link(CUR.page + ".html", null, CUR.label)); ol.appendChild(a2);
+    var a3 = el("li", null, sub.label); a3.setAttribute("aria-current", "page"); ol.appendChild(a3);
+    cr.appendChild(ol);
+    document.body.setAttribute("data-sub", sub.id);
+    document.title = sub.label + " | " + CUR.label + " | " + LAB;
+    if (scroll) window.scrollTo(0, 0);
+  }
+
+  /* ---------- 내용 채우기 ---------- */
   function render(doc) {
     var S = doc.sections;
     var sec = function (name) { return S[name] || { fields: {}, items: [] }; };
     var field = function (name, key) { return (sec(name).fields[key] || "").trim(); };
+    var empty = {};
+    var markEmpty = function (page, id, isEmpty) { if (isEmpty) (empty[page] = empty[page] || []).push(id); };
 
     /* data-bind="칸.항목" : 한 줄 글 */
-    Array.prototype.forEach.call(document.querySelectorAll("[data-bind]"), function (n) {
+    each("[data-bind]", function (n) {
       var spec = n.getAttribute("data-bind");
       var dot = spec.indexOf(".");
       var v = field(spec.slice(0, dot), spec.slice(dot + 1));
       if (v !== "") n.textContent = v.split("\n").join(" ");
-      else if (n.textContent.trim() === "") n.hidden = true;
+      else if (n.textContent.trim() === "") { n.hidden = true; if (n.parentNode.classList.contains("footer-item")) n.parentNode.hidden = true; }
     });
     /* data-paragraphs="칸.항목" : 줄마다 문단 */
-    Array.prototype.forEach.call(document.querySelectorAll("[data-paragraphs]"), function (n) {
+    each("[data-paragraphs]", function (n) {
       var spec = n.getAttribute("data-paragraphs");
       var dot = spec.indexOf(".");
       field(spec.slice(0, dot), spec.slice(dot + 1)).split("\n").forEach(function (p) {
         if (p.trim()) n.appendChild(el("p", null, p.trim()));
       });
     });
-    var labName = field("연구실", "이름");
-    if (labName) document.title = "전남대학교 " + labName;
 
-    /* 연구분야 : 「이름 | 한 줄 설명 | 세부」 또는 「이름 | 세부」 */
-    var fields = sec("연구분야").items;
-    var fieldList = $("fieldList");
-    fields.forEach(function (it, i) {
-      var card = el("article", "field-card");
-      card.appendChild(el("span", "field-no", ("0" + (i + 1)).slice(-2)));
-      card.appendChild(el("h3", null, it[0] || ""));
-      var desc = it.length > 2 ? it[1] : "";
-      var points = it.length > 2 ? it.slice(2).join(", ") : (it[1] || "");
-      if (desc) card.appendChild(el("p", "field-desc", desc));
-      var list = el("ul", "field-points");
-      points.split(/\s*[,，]\s*/).forEach(function (t) {
-        if (t) list.appendChild(el("li", null, t));
-      });
-      card.appendChild(list);
-      fieldList.appendChild(card);
+    var kinds = achKinds(sec);
+    each("[data-stats]", function (box) { drawStats(box, kinds); });
+
+    if (PAGE === "index") renderHome(sec, kinds);
+    if (PAGE === "about") renderAbout(sec, field);
+    if (PAGE === "research") renderResearch(sec);
+    if (PAGE === "members") renderMembers(sec, field, markEmpty);
+    if (PAGE === "publications") renderPublications(kinds, markEmpty);
+    if (PAGE === "news") renderNews(sec, field, markEmpty);
+
+    /* 다른 쪽에서도 메뉴를 같게 하려고, 비는 칸은 내용만 보고 정한다(쪽마다 따로 그리지 않음) */
+    markEmpty("members", "faculty", sec("구성원").items.filter(isFaculty).length === 0);
+    markEmpty("members", "students", sec("구성원").items.filter(function (it) { return !isFaculty(it); }).length === 0);
+    markEmpty("members", "alumni", sec("졸업생").items.length === 0);
+    kinds.forEach(function (k) { markEmpty("publications", k.key, k.rows.length === 0); });
+    markEmpty("news", "recruit", sec("모집").items.length === 0 && field("모집", "안내") === "");
+    Object.keys(empty).forEach(function (p) { empty[p] = empty[p].filter(function (v, i, a) { return a.indexOf(v) === i; }); });
+    settleMenu(doc, empty);
+    showSub(false);
+
+    if (doc.warnings.length && window.console) {
+      console.info("content.txt 에서 건너뛴 줄 :\n" + doc.warnings.join("\n"));
+    }
+  }
+
+  function isFaculty(it) { return /교수/.test(it[1] || ""); }
+
+  /* 숫자로 보는 연구실 : 연구실적 종류별 수 */
+  function drawStats(box, kinds) {
+    var want = (box.getAttribute("data-stats") || "").split(",");
+    kinds.filter(function (k) { return want.indexOf(k.key) !== -1 && k.rows.length; }).forEach(function (k) {
+      var a = link("publications.html#" + k.key, "stat");
+      a.setAttribute("data-key", k.key);
+      a.appendChild(el("span", "stat-num", String(k.rows.length)));
+      a.appendChild(el("span", "stat-label", k.label));
+      box.appendChild(a);
     });
-    hideIfEmpty(fieldList, fields.length > 0);
+    hideIfEmpty(box, box.children.length > 0);
+  }
 
-    /* 연혁 */
+  function fieldParts(it) {
+    return {
+      name: it[0] || "",
+      desc: it.length > 2 ? it[1] : "",
+      points: (it.length > 2 ? it.slice(2).join(", ") : (it[1] || "")).split(/\s*[,，]\s*/).filter(Boolean)
+    };
+  }
+
+  /* ---------- 홈 ---------- */
+  function renderHome(sec, kinds) {
+    var tiles = $("homeFields");
+    sec("연구분야").items.forEach(function (it, i) {
+      var f = fieldParts(it);
+      var a = link("research.html#field-" + (i + 1), "home-field");
+      a.appendChild(el("span", "field-no", ("0" + (i + 1)).slice(-2)));
+      a.appendChild(el("h3", null, f.name));
+      if (f.desc) a.appendChild(el("p", "field-desc", f.desc));
+      a.appendChild(el("span", "more-arrow", "자세히"));
+      tiles.appendChild(a);
+    });
+    hideIfEmpty($("homeFieldBlock"), tiles.children.length > 0);
+
+    var news = sortedNews(sec).slice(0, HOME_NEWS);
+    news.forEach(function (n) {
+      var li = el("li", "brief-item");
+      li.appendChild(el("time", "brief-date", C.dateLabel(n.date)));
+      if (n.cat) li.appendChild(el("span", "news-cat", n.cat));
+      li.appendChild(el("p", "brief-text", n.text));
+      $("homeNews").appendChild(li);
+    });
+    hideIfEmpty($("homeNewsBlock"), news.length > 0);
+
+    var papers = kinds.filter(function (k) { return k.key === "intl" || k.key === "dom"; })
+      .reduce(function (a, k) { return a.concat(k.rows.map(function (it) { var o = k.item(it); o.kind = k.label; return o; })); }, [])
+      .map(function (o, i) { o.i = i; return o; })
+      .sort(function (a, b) { return (C.dateKey(b.date) - C.dateKey(a.date)) || (a.i - b.i); })
+      .slice(0, HOME_PAPERS);
+    papers.forEach(function (o) {
+      var li = el("li", "brief-item");
+      li.appendChild(el("time", "brief-date", C.dateLabel(o.date)));
+      li.appendChild(el("span", "news-cat", o.kind));
+      var p = el("p", "brief-text", o.title || "");
+      li.appendChild(p);
+      if (o.venue) li.appendChild(el("p", "brief-sub", o.venue));
+      $("homePapers").appendChild(li);
+    });
+    hideIfEmpty($("homePaperBlock"), papers.length > 0);
+  }
+
+  /* ---------- 연구실 소개 ---------- */
+  function renderAbout(sec, field) {
     var hist = sec("연혁").items.slice().sort(function (a, b) { return C.dateKey(a[0]) - C.dateKey(b[0]); });
     hist.forEach(function (it) {
       var li = el("li");
@@ -90,8 +364,90 @@
       li.appendChild(el("span", "tl-text", it.slice(1).join(" ")));
       $("historyList").appendChild(li);
     });
-    hideIfEmpty($("historyBlock"), hist.length > 0);
 
+    var fl = $("introFields");
+    sec("연구분야").items.forEach(function (it, i) {
+      var li = el("li");
+      li.appendChild(link("research.html#field-" + (i + 1), null, fieldParts(it).name));
+      fl.appendChild(li);
+    });
+    hideIfEmpty($("introFieldBlock"), fl.children.length > 0);
+
+    var dl = $("contactList");
+    ["위치", "주소", "전화", "팩스"].forEach(function (k) {
+      var v = field("찾아오시는 길", k);
+      if (!v) return;
+      dl.appendChild(el("dt", null, k));
+      var dd = el("dd");
+      if (k === "전화") dd.appendChild(link("tel:" + v.replace(/[^\d+]/g, ""), null, v));
+      else dd.textContent = v;
+      dl.appendChild(dd);
+    });
+    var mapImg = safeLocal(field("찾아오시는 길", "지도 그림"));
+    if (mapImg) $("mapImg").src = mapImg; else $("mapLink").hidden = true;
+    var firstMap = "";
+    [["카카오맵", "카카오맵에서 보기"], ["네이버지도", "네이버 지도에서 보기"]].forEach(function (m) {
+      var u = safeUrl(field("찾아오시는 길", m[0]));
+      if (!u) return;
+      if (!firstMap) firstMap = u;
+      $("mapButtons").appendChild(linkBtn(m[1], u));
+    });
+    if (firstMap) { $("mapLink").href = firstMap; $("mapLink").target = "_blank"; $("mapLink").rel = "noopener"; }
+  }
+
+  /* ---------- 연구분야 : 분야마다 하위 칸 하나 ---------- */
+  function renderResearch(sec) {
+    var body = $("fieldSections");
+    sec("연구분야").items.forEach(function (it, i) {
+      var f = fieldParts(it);
+      var s = el("section", "sub-sec field-detail");
+      s.setAttribute("data-sub-sec", "field-" + (i + 1));
+      var head = el("div", "field-head");
+      head.appendChild(el("span", "field-no", ("0" + (i + 1)).slice(-2)));
+      if (f.desc) head.appendChild(el("p", "field-lead", f.desc));   // 분야 이름은 쪽 제목에 이미 나옴
+      s.appendChild(head);
+      var ul = el("ul", "point-grid");
+      f.points.forEach(function (t, j) {
+        var li = el("li", "point");
+        li.appendChild(el("span", "point-no", String(j + 1)));
+        li.appendChild(el("p", "point-text", t));
+        ul.appendChild(li);
+      });
+      s.appendChild(ul);
+      body.appendChild(s);
+    });
+  }
+
+  /* ---------- 구성원 ---------- */
+  function personRow(name, opts) {
+    var li = el("li", "person");
+    var av = el("span", "avatar");
+    if (opts.pic) {
+      var im = el("img");
+      im.src = opts.pic; im.alt = name + " 사진"; im.loading = "lazy";
+      av.appendChild(im);
+      av.classList.add("has-photo");
+    } else {
+      av.textContent = name.charAt(0);
+    }
+    li.appendChild(av);
+    var box = el("div", "person-body");
+    var h = el("h3", "person-name", name);
+    if (opts.badge) h.appendChild(el("span", "person-badge", opts.badge));
+    box.appendChild(h);
+    (opts.lines || []).forEach(function (l) {
+      if (!l[1]) return;
+      var p = el("p", "person-line " + (l[2] || ""));
+      if (l[0]) p.appendChild(el("span", "person-key", l[0]));
+      p.appendChild(document.createTextNode(l[1]));
+      box.appendChild(p);
+    });
+    if (opts.mail) box.appendChild(link("mailto:" + opts.mail, "person-mail", opts.mail));
+    li.appendChild(box);
+    return li;
+  }
+
+  function renderMembers(sec, field, markEmpty) {
     /* 지도교수 */
     var photo = safeLocal(field("지도교수", "사진"));
     if (photo) {
@@ -100,8 +456,7 @@
       img.alt = field("지도교수", "이름") + " 교수 사진";
       $("profPhoto").classList.add("has-photo");
     }
-    var meta = [field("지도교수", "소속"), field("지도교수", "역할")].filter(Boolean).join(" · ");
-    $("profMeta").textContent = meta;
+    $("profMeta").textContent = [field("지도교수", "소속"), field("지도교수", "역할")].filter(Boolean).join(" · ");
     var mail = field("지도교수", "이메일");
     if (isEmail(mail)) $("profLinks").appendChild(linkBtn(mail, "mailto:" + mail, "btn-primary"));
     var deptUrl = safeUrl(field("지도교수", "학과 소개"));
@@ -111,17 +466,138 @@
       items.forEach(function (it) { $(x[1]).appendChild(el("li", null, it.join(" "))); });
       hideIfEmpty($(x[2]), items.length > 0);
     });
-    hideIfEmpty($("professor"), field("지도교수", "이름") !== "");
+    markEmpty("members", "professor", field("지도교수", "이름") === "");
 
-    drawAchievements(sec);
+    /* 구성원 : 이름 | 직함 | 소속·과정 | 이메일 | 사진. 넷째 칸부터는 꼴(이메일·그림 경로)로 알아본다.
+       직함에 「교수」가 들어가면 연구교수 칸, 나머지는 대학원생 칸 */
+    sec("구성원").items.forEach(function (it) {
+      var rest = it.slice(3);
+      var row = personRow(it[0] || "", {
+        badge: it[1],
+        lines: [["", it[2], "person-info"]],
+        mail: (rest.filter(isEmail)[0] || "").trim(),
+        pic: rest.map(safeLocal).filter(isPic)[0] || ""
+      });
+      row.classList.add("member");
+      $(isFaculty(it) ? "facultyList" : "studentList").appendChild(row);
+    });
 
-    /* 소식 : 날짜 내림차순, 같은 날짜는 적힌 순서 */
-    var news = sec("소식").items.map(function (it, i) {
+    /* 졸업생 : 이름 | 학위 | 졸업 연월 | 학과 | 학위논문 | 지금 하는 곳. 박사 → 석사 → 수료, 그 안에서 최근 졸업 먼저 */
+    var groups = [["박사", []], ["석사", []], ["수료", []]];
+    function rank(d) { d = d || ""; return /수료/.test(d) ? 2 : /박사/.test(d) ? 0 : 1; }
+    sec("졸업생").items.forEach(function (it) { groups[rank(it[1])][1].push(it); });
+    groups.forEach(function (g) {
+      if (!g[1].length) return;
+      g[1].sort(function (a, b) { return (b[2] || "").localeCompare(a[2] || ""); });
+      var box = el("div", "alumni-group");
+      box.setAttribute("data-group", g[0]);
+      var h = el("h3", "group-title", g[0]);
+      h.appendChild(el("span", "group-count", String(g[1].length)));
+      box.appendChild(h);
+      var ul = el("ul", "person-list alumni-list");
+      g[1].forEach(function (it) {
+        var meta = [it[2] ? C.dateLabel(it[2]) + " " + (rank(it[1]) === 2 ? "수료" : "졸업") : "", it[3]].filter(Boolean).join(" · ");
+        var row = personRow(it[0] || "", {
+          badge: it[1],
+          lines: [["", meta, "person-info"], ["학위논문", it[4], "person-thesis"], ["근무", it[5], "person-now"]]
+        });
+        row.classList.add("alumnus");
+        ul.appendChild(row);
+      });
+      box.appendChild(ul);
+      $("alumniList").appendChild(box);
+    });
+  }
+
+  /* ---------- 연구실적 ---------- */
+  function achKinds(sec) {
+    var papers = sec("논문").items;
+    return [
+      { key: "intl", label: "국외 논문", rows: papers.filter(function (it) { return it[1] === "국외"; }),
+        item: function (it) { return { date: it[0], title: it[3], authors: it[2], venue: it[4], link: it[5] }; } },
+      { key: "dom", label: "국내 논문", rows: papers.filter(function (it) { return it[1] === "국내"; }),
+        item: function (it) { return { date: it[0], title: it[3], authors: it[2], venue: it[4], link: it[5] }; } },
+      { key: "talk", label: "학술발표", rows: sec("학술발표").items,
+        item: function (it) { return { date: it[0], title: it[3], authors: it[2], venue: it[1] }; } },
+      { key: "proj", label: "연구과제", rows: sec("연구과제").items,
+        item: function (it) { return { date: it[0], title: it[1], venue: it[2], period: it[0] }; } },
+      { key: "book", label: "저서", rows: sec("저서").items,
+        item: function (it) { return { date: it[0], title: it[1], venue: it[2], authors: it[3] }; } },
+      { key: "pat", label: "특허", rows: sec("특허").items,
+        item: function (it) { return { date: it[0], title: it[2], venue: [it[1], it[3]].filter(Boolean).join(" "), authors: it[4] }; } },
+      { key: "prog", label: "프로그램", rows: sec("프로그램").items,
+        item: function (it) { return { date: it[0], title: it[1], venue: it[2] }; } }
+    ];
+  }
+
+  function authorLine(text) {
+    var p = el("p", "ach-authors");
+    String(text || "").split(/(\s*[·,]\s*)/).forEach(function (s) {
+      if (!s) return;
+      if (PI_NAMES.test(s.trim())) p.appendChild(el("strong", null, s));
+      else p.appendChild(document.createTextNode(s));
+    });
+    return p;
+  }
+
+  function renderPublications(kinds, markEmpty) {
+    kinds.forEach(function (k) {
+      var box = document.querySelector('[data-sub-sec="' + k.key + '"]');
+      if (!box) return;
+      markEmpty("publications", k.key, k.rows.length === 0);
+      var list = k.rows.map(function (it, i) { var o = k.item(it); o.i = i; return o; })
+        .sort(function (a, b) { return (C.dateKey(b.date) - C.dateKey(a.date)) || (a.i - b.i); });
+      var count = box.querySelector(".pub-count");
+      count.appendChild(document.createTextNode("모두 "));
+      count.appendChild(el("strong", null, String(list.length)));
+      count.appendChild(document.createTextNode("건"));
+      var panel = box.querySelector(".pub-list");
+      var year = null, ol = null;
+      list.forEach(function (o, n) {
+        var y = String(o.date || "").slice(0, 4);
+        if (y !== year) {
+          year = y;
+          var grp = el("div", "ach-year");
+          grp.appendChild(el("h3", "ach-year-label", y));
+          ol = el("ol", "ach-list");
+          grp.appendChild(ol);
+          panel.appendChild(grp);
+        }
+        var li = el("li", "ach-item");
+        li.appendChild(el("span", "ach-no", String(list.length - n)));
+        var body = el("div", "ach-body");
+        body.appendChild(el("p", "ach-title", o.title || ""));
+        if (o.authors) body.appendChild(authorLine(o.authors));
+        var meta = el("p", "ach-venue");
+        if (o.period && k.key === "proj") meta.appendChild(el("span", "ach-period", o.period));
+        if (o.venue) meta.appendChild(document.createTextNode(o.venue));
+        var url = safeUrl(o.link);
+        if (url) {
+          var a = link(url, "ach-link", "DOI");
+          a.target = "_blank"; a.rel = "noopener";
+          a.setAttribute("aria-label", "DOI : " + (o.title || ""));
+          meta.appendChild(a);
+        }
+        if (meta.childNodes.length) body.appendChild(meta);
+        li.appendChild(body);
+        ol.appendChild(li);
+      });
+    });
+  }
+
+  /* ---------- 소식 ---------- */
+  function sortedNews(sec) {
+    return sec("소식").items.map(function (it, i) {
       return { date: it[0] || "", cat: it.length > 2 ? it[1] : "", text: it.length > 2 ? it.slice(2).join(" | ") : (it[1] || ""), i: i };
     }).sort(function (a, b) { return (C.dateKey(b.date) - C.dateKey(a.date)) || (a.i - b.i); });
+  }
+
+  function renderNews(sec, field, markEmpty) {
+    var news = sortedNews(sec);
     var cats = [];
     news.forEach(function (n) { if (n.cat && cats.indexOf(n.cat) === -1) cats.push(n.cat); });
     var state = { cat: "전체", all: false };
+    markEmpty("news", "news", news.length === 0);
 
     function drawNews() {
       var list = $("newsList");
@@ -140,7 +616,7 @@
       more.hidden = pool.length <= NEWS_PAGE;
       more.textContent = state.all ? "접기" : "더 보기 (" + (pool.length - NEWS_PAGE) + "건)";
       more.setAttribute("aria-expanded", state.all ? "true" : "false");
-      Array.prototype.forEach.call($("newsFilter").children, function (b) {
+      each("#newsFilter .chip", function (b) {
         b.setAttribute("aria-pressed", b.getAttribute("data-cat") === state.cat ? "true" : "false");
       });
     }
@@ -157,69 +633,11 @@
     $("newsMore").addEventListener("click", function () {
       state.all = !state.all;
       drawNews();
-      if (!state.all) $("news").scrollIntoView({ behavior: "smooth" });
+      if (!state.all) $("newsFilter").scrollIntoView({ behavior: "smooth", block: "center" });
     });
     $("newsFilter").hidden = cats.length < 2;
     drawNews();
-    hideIfEmpty($("news"), news.length > 0);
 
-    /* 구성원 : 이름 | 직함 | 소속·과정 | 이메일 | 사진. 넷째 칸부터는 꼴(이메일·그림 경로)로 알아본다 */
-    var members = sec("구성원").items;
-    members.forEach(function (it) {
-      var li = el("li", "member");
-      var name = it[0] || "";
-      var rest = it.slice(3);
-      var mail = rest.filter(isEmail)[0] || "";
-      var pic = rest.map(safeLocal).filter(function (p) { return /\.(jpe?g|png|webp)$/i.test(p); })[0] || "";
-      var av = el("span", "avatar");
-      if (pic) {
-        var im = el("img");
-        im.src = pic;
-        im.alt = name + " 사진";
-        im.loading = "lazy";
-        av.appendChild(im);
-        av.classList.add("has-photo");
-      } else {
-        av.textContent = name.charAt(0);
-      }
-      li.appendChild(av);
-      var box = el("div", "member-body");
-      var h = el("h3", "member-name", name);
-      if (it[1]) h.appendChild(el("span", "member-role", it[1]));
-      box.appendChild(h);
-      if (it[2]) box.appendChild(el("p", "member-info", it[2]));
-      if (mail) {
-        var a = el("a", "member-mail", mail.trim());
-        a.href = "mailto:" + mail.trim();
-        box.appendChild(a);
-      }
-      li.appendChild(box);
-      $("memberList").appendChild(li);
-    });
-    hideIfEmpty($("memberList"), members.length > 0);
-
-    /* 졸업생 : 이름 | 학위 | 졸업 연월 | 학과 | 학위논문 | 지금 하는 곳. 박사 → 석사 → 수료, 그 안에서 최근 졸업 먼저 */
-    var alumni = sec("졸업생").items.slice();
-    function degreeRank(d) { d = d || ""; return /수료/.test(d) ? 2 : /박사/.test(d) ? 0 : 1; }
-    alumni.sort(function (a, b) {
-      var r = degreeRank(a[1]) - degreeRank(b[1]);
-      if (r) return r;
-      return (b[2] || "").localeCompare(a[2] || "");
-    });
-    alumni.forEach(function (it) {
-      var li = el("li", "alumnus");
-      var head = el("p", "alumnus-head");
-      head.appendChild(el("strong", null, it[0] || ""));
-      var meta = [it[1], it[2], it[3]].filter(Boolean).join(" · ");
-      if (meta) head.appendChild(el("span", "alumnus-meta", meta));
-      li.appendChild(head);
-      if (it[4]) li.appendChild(el("p", "alumnus-thesis", "학위논문 : " + it[4]));
-      if (it[5]) li.appendChild(el("p", "alumnus-now", "근무 : " + it[5]));
-      $("alumniList").appendChild(li);
-    });
-    hideIfEmpty($("alumniBlock"), alumni.length > 0);
-
-    /* 모집 */
     var rec = sec("모집").items;
     rec.forEach(function (it) {
       var li = el("li");
@@ -229,143 +647,6 @@
     });
     var ask = field("모집", "문의");
     if (ask) $("recruitContact").textContent = "문의 : " + ask;
-    hideIfEmpty($("recruit"), rec.length > 0 || field("모집", "안내") !== "");
-
-    /* 찾아오시는 길 */
-    var dl = $("contactList");
-    ["위치", "주소", "전화", "팩스"].forEach(function (k) {
-      var v = field("찾아오시는 길", k);
-      if (!v) return;
-      dl.appendChild(el("dt", null, k));
-      var dd = el("dd");
-      if (k === "전화") {
-        var t = el("a", null, v);
-        t.href = "tel:" + v.replace(/[^\d+]/g, "");
-        dd.appendChild(t);
-      } else {
-        dd.textContent = v;
-      }
-      dl.appendChild(dd);
-    });
-    var mapImg = safeLocal(field("찾아오시는 길", "지도 그림"));
-    if (mapImg) $("mapImg").src = mapImg; else $("mapLink").hidden = true;
-    var firstMap = "";
-    [["카카오맵", "카카오맵에서 보기"], ["네이버지도", "네이버 지도에서 보기"]].forEach(function (m) {
-      var u = safeUrl(field("찾아오시는 길", m[0]));
-      if (!u) return;
-      if (!firstMap) firstMap = u;
-      $("mapButtons").appendChild(linkBtn(m[1], u));
-    });
-    if (firstMap) { $("mapLink").href = firstMap; $("mapLink").target = "_blank"; $("mapLink").rel = "noopener"; }
-
-    if (doc.warnings.length && window.console) {
-      console.info("content.txt 에서 건너뛴 줄 :\n" + doc.warnings.join("\n"));
-    }
-  }
-
-  /* ---------- 연구실적 ----------
-   * 종류마다 단추 하나(큰 숫자 + 이름). 누르면 그 목록을 연도별로 묶어 보여 준다.
-   * 빈 종류는 단추를 만들지 않고, 모두 비면 칸과 메뉴를 숨긴다. */
-  var ACH_PAGE = 12;
-  var PI_NAMES = /^(박제진|Je Jin Park|Jejin Park|Je-Jin Park|Park, Je-Jin)$/;
-
-  function authorLine(text) {
-    var p = el("p", "ach-authors");
-    var parts = String(text || "").split(/(\s*[·,]\s*)/);
-    parts.forEach(function (s) {
-      if (!s) return;
-      if (PI_NAMES.test(s.trim())) p.appendChild(el("strong", null, s));
-      else p.appendChild(document.createTextNode(s));
-    });
-    return p;
-  }
-
-  function drawAchievements(sec) {
-    var papers = sec("논문").items;
-    var kinds = [
-      { key: "intl", label: "국외 논문", rows: papers.filter(function (it) { return it[1] === "국외"; }),
-        item: function (it) { return { date: it[0], title: it[3], authors: it[2], venue: it[4], link: it[5] }; } },
-      { key: "dom", label: "국내 논문", rows: papers.filter(function (it) { return it[1] === "국내"; }),
-        item: function (it) { return { date: it[0], title: it[3], authors: it[2], venue: it[4], link: it[5] }; } },
-      { key: "talk", label: "학술발표", rows: sec("학술발표").items,
-        item: function (it) { return { date: it[0], title: it[3], authors: it[2], venue: it[1] }; } },
-      { key: "proj", label: "연구과제", rows: sec("연구과제").items,
-        item: function (it) { return { date: it[0], title: it[1], venue: it[2], period: it[0] }; } },
-      { key: "book", label: "저서", rows: sec("저서").items,
-        item: function (it) { return { date: it[0], title: it[1], venue: it[2], authors: it[3] }; } },
-      { key: "pat", label: "특허", rows: sec("특허").items,
-        item: function (it) { return { date: it[0], title: it[2], venue: [it[1], it[3]].filter(Boolean).join(" "), authors: it[4] }; } },
-      { key: "prog", label: "프로그램", rows: sec("프로그램").items,
-        item: function (it) { return { date: it[0], title: it[1], venue: it[2] }; } }
-    ].filter(function (k) { return k.rows.length > 0; });
-
-    var tabs = $("achTabs");
-    var state = { key: kinds.length ? kinds[0].key : "", all: false };
-    if (!kinds.length) {
-      $("achievements").hidden = true;
-      var nav = document.querySelector('#gnb a[href="#achievements"]');
-      if (nav) nav.hidden = true;
-      return;
-    }
-
-    function draw() {
-      var k = kinds.filter(function (x) { return x.key === state.key; })[0];
-      var list = k.rows.map(function (it, i) { var o = k.item(it); o.i = i; return o; })
-        .sort(function (a, b) { return (C.dateKey(b.date) - C.dateKey(a.date)) || (a.i - b.i); });
-      var shown = state.all ? list : list.slice(0, ACH_PAGE);
-      var panel = $("achPanel");
-      panel.textContent = "";
-      var year = null, ol = null;
-      shown.forEach(function (o) {
-        var y = String(o.date || "").slice(0, 4);
-        if (y !== year) {
-          year = y;
-          var grp = el("div", "ach-year");
-          grp.appendChild(el("h3", "ach-year-label", y));
-          ol = el("ol", "ach-list");
-          grp.appendChild(ol);
-          panel.appendChild(grp);
-        }
-        var li = el("li", "ach-item");
-        li.appendChild(el("p", "ach-title", o.title || ""));
-        if (o.authors) li.appendChild(authorLine(o.authors));
-        var meta = el("p", "ach-venue");
-        if (o.period && k.key === "proj") meta.appendChild(el("span", "ach-period", o.period));
-        if (o.venue) meta.appendChild(document.createTextNode(o.venue));
-        var url = safeUrl(o.link);
-        if (url) {
-          var a = el("a", "ach-link", "DOI");
-          a.href = url; a.target = "_blank"; a.rel = "noopener";
-          a.setAttribute("aria-label", "DOI : " + (o.title || ""));
-          meta.appendChild(a);
-        }
-        if (meta.childNodes.length) li.appendChild(meta);
-        ol.appendChild(li);
-      });
-      var more = $("achMore");
-      more.hidden = list.length <= ACH_PAGE;
-      more.textContent = state.all ? "접기" : "더 보기 (" + (list.length - ACH_PAGE) + "건)";
-      more.setAttribute("aria-expanded", state.all ? "true" : "false");
-      Array.prototype.forEach.call(tabs.children, function (b) {
-        b.setAttribute("aria-pressed", b.getAttribute("data-key") === state.key ? "true" : "false");
-      });
-    }
-
-    kinds.forEach(function (k) {
-      var b = el("button", "ach-tab");
-      b.type = "button";
-      b.setAttribute("data-key", k.key);
-      b.appendChild(el("span", "ach-num", String(k.rows.length)));
-      b.appendChild(el("span", "ach-label", k.label));
-      b.addEventListener("click", function () { state.key = k.key; state.all = false; draw(); });
-      tabs.appendChild(b);
-    });
-    $("achMore").addEventListener("click", function () {
-      state.all = !state.all;
-      draw();
-      if (!state.all) $("achievements").scrollIntoView({ behavior: "smooth" });
-    });
-    draw();
   }
 
   function showError(msg) {
@@ -374,55 +655,39 @@
     box.hidden = false;
   }
 
-  /* 머리글 : 첫 화면을 지나면 흰 바탕, 지금 보는 칸 강조, 모바일 메뉴 */
-  function chrome() {
-    $("year").textContent = String(new Date().getFullYear());
-    var bar = $("topbar");
-    var onScroll = function () { bar.classList.toggle("solid", window.scrollY > 40); };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    onScroll();
-
-    var toggle = $("menuToggle");
-    var setMenu = function (open) {
-      document.body.classList.toggle("menu-open", open);
-      toggle.setAttribute("aria-expanded", open ? "true" : "false");
-    };
-    toggle.addEventListener("click", function () { setMenu(!document.body.classList.contains("menu-open")); });
-    Array.prototype.forEach.call(document.querySelectorAll("#gnb a"), function (a) {
-      a.addEventListener("click", function () { setMenu(false); });
-    });
-    document.addEventListener("keydown", function (e) { if (e.key === "Escape") setMenu(false); });
-
-    if ("IntersectionObserver" in window) {
-      var links = {};
-      Array.prototype.forEach.call(document.querySelectorAll("#gnb a"), function (a) { links[a.getAttribute("href").slice(1)] = a; });
-      // 화면 가운데 띠에 들어온 칸을 강조. 첫 화면(home)이 들어오면 모두 끔
-      var io = new IntersectionObserver(function (entries) {
-        entries.forEach(function (en) {
-          if (!en.isIntersecting) return;
-          Object.keys(links).forEach(function (k) { links[k].classList.toggle("on", k === en.target.id); });
-        });
-      }, { rootMargin: "-45% 0px -50% 0px" });
-      Object.keys(links).concat(["home"]).forEach(function (k) { if ($(k)) io.observe($(k)); });
+  function start() {
+    C = window.SRLContent;
+    PAGE = document.body.getAttribute("data-page") || "index";
+    CUR = MENU.filter(function (m) { return m.page === PAGE; })[0] || null;
+    if (PAGE === "index") {
+      var goOld = function () { var to = OLD_HASH[location.hash.slice(1)]; if (to) location.replace(to); return !!to; };
+      if (goOld()) return;
+      window.addEventListener("hashchange", goOld);
     }
+    drawHeader();
+    drawFooter();
+    if (CUR) {
+      drawFrame();
+      if (typeof CUR.subs !== "string") { SUBS = CUR.subs.slice(); showSub(false); }
+      window.addEventListener("hashchange", function () { showSub(true, true); });
+    }
+    fetch("content.txt", { cache: "no-cache" })
+      .then(function (r) {
+        if (!r.ok) throw new Error("content.txt 를 찾지 못했습니다 (" + r.status + ")");
+        return r.text();
+      })
+      .then(function (text) {
+        render(C.parse(text));
+        document.body.setAttribute("data-ready", "1");
+      })
+      .catch(function (err) {
+        var local = location.protocol === "file:";
+        showError(local
+          ? "내용 파일(content.txt)을 읽지 못했습니다. html 파일을 더블클릭해 열면 브라우저 보안 때문에 이렇게 됩니다. 폴더의 미리보기.bat 으로 여세요."
+          : "내용 파일(content.txt)을 읽지 못했습니다. " + err.message);
+        document.body.setAttribute("data-ready", "error");
+      });
   }
 
-  chrome();
-
-  fetch("content.txt", { cache: "no-cache" })
-    .then(function (r) {
-      if (!r.ok) throw new Error("content.txt 를 찾지 못했습니다 (" + r.status + ")");
-      return r.text();
-    })
-    .then(function (text) {
-      render(C.parse(text));
-      document.body.setAttribute("data-ready", "1");
-    })
-    .catch(function (err) {
-      var local = location.protocol === "file:";
-      showError(local
-        ? "내용 파일(content.txt)을 읽지 못했습니다. index.html 을 더블클릭해 열면 브라우저 보안 때문에 이렇게 됩니다. 폴더의 미리보기.bat 으로 여세요."
-        : "내용 파일(content.txt)을 읽지 못했습니다. " + err.message);
-      document.body.setAttribute("data-ready", "error");
-    });
-})();
+  return { MENU: MENU, OLD_HASH: OLD_HASH, start: start };
+}));

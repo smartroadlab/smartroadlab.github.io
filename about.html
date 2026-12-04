@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>연구실 소개 | 전남대학교 스마트도로연구실</title>
+  <meta name="description" content="전남대학교 스마트도로연구실(Smart Road Lab) 연구실 소개">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="theme-color" content="#0b1a2b">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="연구실 소개 | 전남대학교 스마트도로연구실">
+  <meta property="og:url" content="https://smartroadlab.github.io/about.html">
+  <meta property="og:image" content="https://smartroadlab.github.io/assets/img/og.jpg">
+  <link rel="icon" href="assets/img/emblem.png">
+  <link rel="preload" href="assets/fonts/a2z-800.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body data-page="about">
+
+<a class="skip" href="#content">본문 바로가기</a>
+<header class="topbar" id="topbar"></header>
+
+<main id="main">
+  <div class="page-hero" id="pageHero"></div>
+  <div class="wrap page-layout">
+    <nav class="lnb" id="lnb" aria-label="하위 메뉴"></nav>
+    <div class="page-body" id="content">
+      <nav class="crumbs" id="crumbs" aria-label="현재 위치"></nav>
+      <h2 class="page-title" id="pageTitle"></h2>
+
+      <!-- 소개 -->
+      <section class="sub-sec" data-sub-sec="intro">
+        <div class="intro">
+          <div class="intro-text">
+            <p class="intro-kicker" data-bind="연구실.소속"></p>
+            <h3 class="intro-name"><span data-bind="연구실.이름">스마트도로연구실</span> <em data-bind="연구실.영문"></em></h3>
+            <div class="intro-lead" data-paragraphs="연구실.소개"></div>
+          </div>
+          <figure class="intro-figure"><img src="assets/img/hero.jpg" alt="" width="1920" height="1080" loading="lazy"></figure>
+        </div>
+        <div class="intro-block" id="introFieldBlock">
+          <h3 class="block-title">연구분야</h3>
+          <ul class="intro-fields" id="introFields"></ul>
+        </div>
+        <div class="intro-block">
+          <h3 class="block-title">연구실적</h3>
+          <div class="stats stats-3" data-stats="intl,dom,talk,proj,book,prog"></div>
+        </div>
+      </section>
+
+      <!-- 연혁 -->
+      <section class="sub-sec" data-sub-sec="history">
+        <ol class="timeline" id="historyList"></ol>
+      </section>
+
+      <!-- 찾아오시는 길 -->
+      <section class="sub-sec" data-sub-sec="contact">
+        <div class="contact-grid">
+          <a class="map-frame" id="mapLink" href="about.html#contact">
+            <img id="mapImg" src="assets/img/map.png" alt="전남대학교 공과대학 3호관 위치 지도" loading="lazy" width="1020" height="521">
+          </a>
+          <div class="contact-card">
+            <h3 data-bind="연구실.이름">스마트도로연구실</h3>
+            <dl class="contact-dl" id="contactList"></dl>
+            <div class="contact-actions" id="mapButtons"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer class="footer" id="footer"></footer>
+
+<div class="notice" id="loadError" hidden role="alert"></div>
+<noscript><div class="notice">이 홈페이지는 자바스크립트를 켜야 내용이 보입니다.</div></noscript>
+
+<script src="assets/js/content.js"></script>
+<script src="assets/js/site.js"></script>
+</body>
+</html>
