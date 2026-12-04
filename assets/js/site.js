@@ -113,6 +113,8 @@
     });
     hideIfEmpty($("professor"), field("지도교수", "이름") !== "");
 
+    drawAchievements(sec);
+
     /* 소식 : 날짜 내림차순, 같은 날짜는 적힌 순서 */
     var news = sec("소식").items.map(function (it, i) {
       return { date: it[0] || "", cat: it.length > 2 ? it[1] : "", text: it.length > 2 ? it.slice(2).join(" | ") : (it[1] || ""), i: i };
@@ -161,20 +163,34 @@
     drawNews();
     hideIfEmpty($("news"), news.length > 0);
 
-    /* 구성원 */
+    /* 구성원 : 이름 | 직함 | 소속·과정 | 이메일 | 사진. 넷째 칸부터는 꼴(이메일·그림 경로)로 알아본다 */
     var members = sec("구성원").items;
     members.forEach(function (it) {
       var li = el("li", "member");
       var name = it[0] || "";
-      li.appendChild(el("span", "avatar", name.charAt(0)));
+      var rest = it.slice(3);
+      var mail = rest.filter(isEmail)[0] || "";
+      var pic = rest.map(safeLocal).filter(function (p) { return /\.(jpe?g|png|webp)$/i.test(p); })[0] || "";
+      var av = el("span", "avatar");
+      if (pic) {
+        var im = el("img");
+        im.src = pic;
+        im.alt = name + " 사진";
+        im.loading = "lazy";
+        av.appendChild(im);
+        av.classList.add("has-photo");
+      } else {
+        av.textContent = name.charAt(0);
+      }
+      li.appendChild(av);
       var box = el("div", "member-body");
       var h = el("h3", "member-name", name);
       if (it[1]) h.appendChild(el("span", "member-role", it[1]));
       box.appendChild(h);
       if (it[2]) box.appendChild(el("p", "member-info", it[2]));
-      if (isEmail(it[3])) {
-        var a = el("a", "member-mail", it[3].trim());
-        a.href = "mailto:" + it[3].trim();
+      if (mail) {
+        var a = el("a", "member-mail", mail.trim());
+        a.href = "mailto:" + mail.trim();
         box.appendChild(a);
       }
       li.appendChild(box);
@@ -234,6 +250,111 @@
     if (doc.warnings.length && window.console) {
       console.info("content.txt 에서 건너뛴 줄 :\n" + doc.warnings.join("\n"));
     }
+  }
+
+  /* ---------- 연구실적 ----------
+   * 종류마다 단추 하나(큰 숫자 + 이름). 누르면 그 목록을 연도별로 묶어 보여 준다.
+   * 빈 종류는 단추를 만들지 않고, 모두 비면 칸과 메뉴를 숨긴다. */
+  var ACH_PAGE = 12;
+  var PI_NAMES = /^(박제진|Je Jin Park|Jejin Park|Je-Jin Park|Park, Je-Jin)$/;
+
+  function authorLine(text) {
+    var p = el("p", "ach-authors");
+    var parts = String(text || "").split(/(\s*[·,]\s*)/);
+    parts.forEach(function (s) {
+      if (!s) return;
+      if (PI_NAMES.test(s.trim())) p.appendChild(el("strong", null, s));
+      else p.appendChild(document.createTextNode(s));
+    });
+    return p;
+  }
+
+  function drawAchievements(sec) {
+    var papers = sec("논문").items;
+    var kinds = [
+      { key: "intl", label: "국외 논문", rows: papers.filter(function (it) { return it[1] === "국외"; }),
+        item: function (it) { return { date: it[0], title: it[3], authors: it[2], venue: it[4], link: it[5] }; } },
+      { key: "dom", label: "국내 논문", rows: papers.filter(function (it) { return it[1] === "국내"; }),
+        item: function (it) { return { date: it[0], title: it[3], authors: it[2], venue: it[4], link: it[5] }; } },
+      { key: "talk", label: "학술발표", rows: sec("학술발표").items,
+        item: function (it) { return { date: it[0], title: it[3], authors: it[2], venue: it[1] }; } },
+      { key: "proj", label: "연구과제", rows: sec("연구과제").items,
+        item: function (it) { return { date: it[0], title: it[1], venue: it[2], period: it[0] }; } },
+      { key: "book", label: "저서", rows: sec("저서").items,
+        item: function (it) { return { date: it[0], title: it[1], venue: it[2], authors: it[3] }; } },
+      { key: "pat", label: "특허", rows: sec("특허").items,
+        item: function (it) { return { date: it[0], title: it[2], venue: [it[1], it[3]].filter(Boolean).join(" "), authors: it[4] }; } },
+      { key: "prog", label: "프로그램", rows: sec("프로그램").items,
+        item: function (it) { return { date: it[0], title: it[1], venue: it[2] }; } }
+    ].filter(function (k) { return k.rows.length > 0; });
+
+    var tabs = $("achTabs");
+    var state = { key: kinds.length ? kinds[0].key : "", all: false };
+    if (!kinds.length) {
+      $("achievements").hidden = true;
+      var nav = document.querySelector('#gnb a[href="#achievements"]');
+      if (nav) nav.hidden = true;
+      return;
+    }
+
+    function draw() {
+      var k = kinds.filter(function (x) { return x.key === state.key; })[0];
+      var list = k.rows.map(function (it, i) { var o = k.item(it); o.i = i; return o; })
+        .sort(function (a, b) { return (C.dateKey(b.date) - C.dateKey(a.date)) || (a.i - b.i); });
+      var shown = state.all ? list : list.slice(0, ACH_PAGE);
+      var panel = $("achPanel");
+      panel.textContent = "";
+      var year = null, ol = null;
+      shown.forEach(function (o) {
+        var y = String(o.date || "").slice(0, 4);
+        if (y !== year) {
+          year = y;
+          var grp = el("div", "ach-year");
+          grp.appendChild(el("h3", "ach-year-label", y));
+          ol = el("ol", "ach-list");
+          grp.appendChild(ol);
+          panel.appendChild(grp);
+        }
+        var li = el("li", "ach-item");
+        li.appendChild(el("p", "ach-title", o.title || ""));
+        if (o.authors) li.appendChild(authorLine(o.authors));
+        var meta = el("p", "ach-venue");
+        if (o.period && k.key === "proj") meta.appendChild(el("span", "ach-period", o.period));
+        if (o.venue) meta.appendChild(document.createTextNode(o.venue));
+        var url = safeUrl(o.link);
+        if (url) {
+          var a = el("a", "ach-link", "DOI");
+          a.href = url; a.target = "_blank"; a.rel = "noopener";
+          a.setAttribute("aria-label", "DOI : " + (o.title || ""));
+          meta.appendChild(a);
+        }
+        if (meta.childNodes.length) li.appendChild(meta);
+        ol.appendChild(li);
+      });
+      var more = $("achMore");
+      more.hidden = list.length <= ACH_PAGE;
+      more.textContent = state.all ? "접기" : "더 보기 (" + (list.length - ACH_PAGE) + "건)";
+      more.setAttribute("aria-expanded", state.all ? "true" : "false");
+      Array.prototype.forEach.call(tabs.children, function (b) {
+        b.setAttribute("aria-pressed", b.getAttribute("data-key") === state.key ? "true" : "false");
+      });
+    }
+
+    kinds.forEach(function (k) {
+      var b = el("button", "ach-tab");
+      b.type = "button";
+      b.setAttribute("data-key", k.key);
+      b.appendChild(el("span", "ach-num", String(k.rows.length)));
+      b.appendChild(el("span", "ach-label", k.label));
+      b.addEventListener("click", function () { state.key = k.key; state.all = false; draw(); });
+      tabs.appendChild(b);
+    });
+    $("achMore").addEventListener("click", function () {
+      state.all = !state.all;
+      draw();
+      if (!state.all) $("achievements").scrollIntoView({ behavior: "smooth" });
+    });
+    draw();
   }
 
   function showError(msg) {

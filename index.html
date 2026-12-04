@@ -13,6 +13,7 @@
   <meta property="og:url" content="https://smartroadlab.github.io/">
   <meta property="og:image" content="https://smartroadlab.github.io/assets/img/og.jpg">
   <link rel="icon" href="assets/img/emblem.png">
+  <link rel="preload" href="assets/fonts/a2z-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
   <link rel="stylesheet" href="assets/css/site.css">
@@ -23,9 +24,8 @@
 
 <header class="topbar" id="topbar">
   <div class="wrap topbar-inner">
-    <a class="brand" href="#home" aria-label="스마트도로연구실 처음으로">
-      <img src="assets/img/emblem.png" alt="" width="34" height="34">
-      <span class="brand-text"><small>전남대학교</small><strong data-bind="연구실.이름">스마트도로연구실</strong></span>
+    <a class="brand" href="#home" aria-label="전남대학교 스마트도로연구실 처음으로">
+      <img src="assets/img/signature.png" alt="전남대학교 스마트도로연구실" width="466" height="96">
     </a>
     <button class="menu-toggle" id="menuToggle" type="button" aria-expanded="false" aria-controls="gnb">
       <span class="sr">메뉴</span><span class="bar"></span><span class="bar"></span><span class="bar"></span>
@@ -33,6 +33,7 @@
     <nav class="gnb" id="gnb" aria-label="주 메뉴">
       <a href="#about">연구분야</a>
       <a href="#professor">지도교수</a>
+      <a href="#achievements">연구실적</a>
       <a href="#news">연구실 소식</a>
       <a href="#members">구성원</a>
       <a href="#contact">찾아오시는 길</a>
@@ -98,7 +99,20 @@
     </div>
   </section>
 
-  <section class="section" id="news">
+  <section class="section" id="achievements">
+    <div class="wrap">
+      <header class="section-head">
+        <p class="eyebrow">Achievements</p>
+        <h2>연구실적</h2>
+        <p class="section-note" data-bind="연구실적.안내"></p>
+      </header>
+      <div class="ach-tabs" id="achTabs" role="group" aria-label="연구실적 종류"></div>
+      <div class="ach-panel" id="achPanel" aria-live="polite"></div>
+      <div class="more-row"><button class="btn btn-line" id="achMore" type="button" hidden>더 보기</button></div>
+    </div>
+  </section>
+
+  <section class="section section-soft" id="news">
     <div class="wrap">
       <header class="section-head">
         <p class="eyebrow">News</p>
@@ -110,7 +124,7 @@
     </div>
   </section>
 
-  <section class="section section-soft" id="members">
+  <section class="section" id="members">
     <div class="wrap">
       <header class="section-head">
         <p class="eyebrow">Members</p>
@@ -135,7 +149,7 @@
     </div>
   </section>
 
-  <section class="section" id="contact">
+  <section class="section section-soft" id="contact">
     <div class="wrap">
       <header class="section-head">
         <p class="eyebrow">Contact</p>
