@@ -813,13 +813,11 @@
       }
       box.appendChild(grid);
       var foot = el("div", "cal-foot");
-      var monthOnly = inMonth.filter(function (n) { return n.label.length === 7; }).length;
       if (inMonth.length) {
         var mb = el("button", "cal-month" + (state.month === cal.cur ? " on" : ""), "이달 소식 " + inMonth.length + "건 보기");
         mb.type = "button";
         mb.addEventListener("click", function () { state.month = state.month === cal.cur ? "" : cal.cur; state.day = ""; state.all = false; drawNews(); });
         foot.appendChild(mb);
-        if (monthOnly) foot.appendChild(el("p", "cal-note", "그중 " + monthOnly + "건은 날짜를 달까지만 적어 달력에 칠하지 않았습니다."));
       } else {
         foot.appendChild(el("p", "cal-note", "이달에는 소식이 없습니다."));
       }
