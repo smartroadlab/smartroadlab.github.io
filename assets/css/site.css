@@ -409,6 +409,10 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .cal-title { font-family: var(--font-head); font-size: 18px; color: var(--navy); }
 .cal-nav { width: 34px; height: 34px; border: 1px solid var(--line); border-radius: 50%; background: #fff; color: var(--navy); font-size: 20px; line-height: 1; cursor: pointer; }
 .cal-nav:disabled { opacity: .3; cursor: default; }
+.cal-nav { display: grid; place-items: center; padding: 0; }
+.cal-nav::before { content: ""; width: 8px; height: 8px; border-left: 2px solid currentColor; border-bottom: 2px solid currentColor; }
+.cal-prev::before { transform: translateX(2px) rotate(45deg); }
+.cal-next::before { transform: translateX(-2px) rotate(-135deg); }
 .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; text-align: center; }
 .cal-wd { font-size: 12px; font-weight: 700; color: var(--muted); padding: 2px 0 4px; }
 .cal-wd:first-child { color: #c0392b; }

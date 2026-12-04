@@ -774,10 +774,10 @@
       var y = Number(cal.cur.slice(0, 4)), m = Number(cal.cur.slice(5, 7));
       var inMonth = news.filter(function (n) { return n.label.slice(0, 7) === cal.cur; });
       var head = el("div", "cal-head");
-      var prev = el("button", "cal-nav", "‹");
+      var prev = el("button", "cal-nav cal-prev");
       prev.type = "button"; prev.setAttribute("aria-label", "이전 달"); prev.disabled = cal.cur <= cal.min;
       prev.addEventListener("click", function () { cal.cur = ymAdd(cal.cur, -1); drawCal(); });
-      var next = el("button", "cal-nav", "›");
+      var next = el("button", "cal-nav cal-next");
       next.type = "button"; next.setAttribute("aria-label", "다음 달"); next.disabled = cal.cur >= cal.max;
       next.addEventListener("click", function () { cal.cur = ymAdd(cal.cur, 1); drawCal(); });
       head.appendChild(prev);
