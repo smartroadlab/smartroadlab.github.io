@@ -555,7 +555,7 @@
       var list = k.rows.map(function (it, i) { var o = k.item(it); o.i = i; return o; })
         .sort(function (a, b) { return (C.dateKey(b.date) - C.dateKey(a.date)) || (a.i - b.i); });
       var count = box.querySelector(".pub-count");
-      count.appendChild(document.createTextNode("모두 "));
+      count.appendChild(document.createTextNode("총 "));
       count.appendChild(el("strong", null, String(list.length)));
       count.appendChild(document.createTextNode("건"));
       var panel = box.querySelector(".pub-list");
