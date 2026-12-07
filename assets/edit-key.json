@@ -1,0 +1,14 @@
+{
+ "v": 1,
+ "kdf": "PBKDF2-SHA256",
+ "iter": 600000,
+ "salt": "J3366JSOcOo9p5YYJRO+gg==",
+ "iv": "C64nHnzvEurn1uwm",
+ "ct": "PNt6i4n4T07koUFymvqW6wFVJMpbN8kPZYkqUCyGtEBtC62mQrD5dElJxJYM32Trw7SbpuMc4RVHNq+LgZM9gpWd/1vHBx3Sybbf9GE2Uzuxyw2lEyb0bTUImmUPBclqiOlCE+qZb7SCX5hxkA==",
+ "admin": {
+  "iter": 600000,
+  "salt": "Cs6jAZnTGivbP2rwVH/tyQ==",
+  "hash": "4R8Rjtkn2CT3jmtmv3pdDtWcIQqma/gzRrY33vs97mU="
+ },
+ "registered": "2026-12-07"
+}
