@@ -235,6 +235,14 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .group-title { display: flex; align-items: baseline; gap: 8px; font-size: 20px; font-weight: 700; margin-bottom: 14px; }
 .group-count { font-family: var(--font-body); font-size: 15px; font-weight: 600; color: var(--green); }
 .alumni-list { grid-template-columns: 1fr; }
+/* 학력 및 경력이 있는 연구교수 카드 : 한 줄 전체, 증명사진 3:4 */
+.faculty-card { grid-column: 1 / -1; gap: 28px; padding: 28px; }
+.faculty-card .avatar { flex: 0 0 150px; width: 150px; height: 200px; }
+.faculty-card .avatar img { object-position: center top; }
+.faculty-career { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+.faculty-career h4 { font-size: 16px; font-weight: 700; margin-bottom: 8px; color: var(--navy-2); }
+.faculty-career .dot-list { columns: 2; column-gap: 32px; }
+.faculty-career .dot-list li { break-inside: avoid; margin: 0 0 8px; }
 .alumni-list .avatar { flex-basis: 64px; width: 64px; height: 64px; font-size: 24px; }
 .alumni-list .person { padding: 20px 22px; }
 .alumni-list .person-name { font-size: 18px; }
@@ -316,8 +324,9 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   .gnb-item { display: block; border-bottom: 1px solid var(--line); padding: 6px 0 10px; }
   .gnb-top { height: auto; padding: 10px 4px 4px; font-size: 17px; font-weight: 700; }
   .gnb-top::after { display: none; }
-  .gnb-sub { position: static; transform: none; opacity: 1; visibility: visible; min-width: 0; padding: 0; border: 0; box-shadow: none; display: flex; flex-wrap: wrap; gap: 0 4px; }
-  .gnb-item:hover .gnb-sub, .gnb-item:focus-within .gnb-sub { transform: none; }
+  .gnb-sub { position: static; transform: none; opacity: 1; visibility: inherit; min-width: 0; padding: 0; border: 0; box-shadow: none; display: flex; flex-wrap: wrap; gap: 0 4px; }
+  /* 하위 칸은 메뉴 상자의 숨김을 따라감(visible 로 두면 닫힌 메뉴의 안 보이는 링크가 눌림, 12/7) */
+  .gnb-item:hover .gnb-sub, .gnb-item:focus-within .gnb-sub { transform: none; visibility: inherit; }
   .gnb-sub-link { padding: 6px 10px 6px 4px; font-size: 15px; color: var(--muted); }
   .home-sec { padding: 64px 0; }
   .home-cols { grid-template-columns: 1fr; gap: 56px; }
@@ -356,6 +365,9 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   .brief-text, .brief-sub { grid-column: 1 / -1; }
   .person { gap: 14px; padding: 16px; }
   .avatar { flex-basis: 72px; width: 72px; height: 72px; font-size: 26px; }
+  .faculty-card { flex-direction: column; padding: 18px; gap: 14px; }
+  .faculty-card .avatar { flex-basis: auto; width: 120px; height: 160px; }
+  .faculty-career .dot-list { columns: 1; }
   .alumni-list .avatar { flex-basis: 52px; width: 52px; height: 52px; font-size: 20px; }
   .person-name { font-size: 18px; }
   .prof-photo:not(.has-photo) { aspect-ratio: 1; max-width: 96px; }

@@ -482,6 +482,12 @@
 
     /* 구성원 : 이름 | 직함 | 소속·과정 | 이메일 | 사진 | 관심분야. 이메일·사진은 꼴(주소·그림 경로)로 알아보고,
        관심분야는 여섯째 칸(쉼표로 나눔). 직함에 「교수」가 들어가면 연구교수 칸, 나머지는 대학원생 칸 */
+    /* [연구교수 경력] : 이름 | 한 줄 → 그 연구교수 카드에 「학력 및 경력」 목록 */
+    var facCareer = {};
+    sec("연구교수 경력").items.forEach(function (r) {
+      var who = (r[0] || "").trim(), line = r.slice(1).join(" | ").trim();
+      if (who && line) (facCareer[who] = facCareer[who] || []).push(line);
+    });
     sec("구성원").items.forEach(function (it) {
       var rest = it.slice(3, 5);
       var interest = (it[5] || "").split(/\s*,\s*/).filter(Boolean).join(" · ");
@@ -492,6 +498,16 @@
         pic: rest.map(safeLocal).filter(isPic)[0] || ""
       });
       row.classList.add("member");
+      var career = isFaculty(it) ? facCareer[(it[0] || "").trim()] : null;
+      if (career && career.length) {
+        row.classList.add("faculty-card");
+        var cb = el("div", "faculty-career");
+        cb.appendChild(el("h4", null, "학력 및 경력"));
+        var cl = el("ul", "dot-list");
+        career.forEach(function (c) { cl.appendChild(el("li", null, c)); });
+        cb.appendChild(cl);
+        row.querySelector(".person-body").appendChild(cb);
+      }
       $(isFaculty(it) ? "facultyList" : "studentList").appendChild(row);
     });
 
