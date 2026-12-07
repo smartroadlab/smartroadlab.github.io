@@ -403,6 +403,29 @@
         ul.appendChild(li);
       });
       s.appendChild(ul);
+      /* [연구분야 그림] : 분야 이름 | 그림 경로 | 설명 | 출처. 그림을 누르면 원래 크기로 */
+      var figs = sec("연구분야 그림").items.filter(function (r) { return (r[0] || "").trim() === f.name && r[1]; });
+      if (figs.length) {
+        s.appendChild(el("h3", "field-fig-title", "관련 연구"));
+        var g = el("div", "field-figs");
+        figs.forEach(function (r) {
+          var src = safeLocal(r[1]);
+          if (!src || !isPic(src)) return;
+          var fig = el("figure", "field-fig");
+          var a = link(src, "field-fig-img");
+          a.target = "_blank"; a.rel = "noopener";
+          var im = el("img");
+          im.src = src; im.alt = (r[2] || "").trim(); im.loading = "lazy";
+          a.appendChild(im);
+          fig.appendChild(a);
+          var cap = el("figcaption");
+          cap.appendChild(el("p", "field-fig-cap", (r[2] || "").trim()));
+          if (r[3]) cap.appendChild(el("p", "field-fig-src", (r[3] || "").trim()));
+          fig.appendChild(cap);
+          g.appendChild(fig);
+        });
+        if (g.childNodes.length) s.appendChild(g);
+      }
       body.appendChild(s);
     });
   }
