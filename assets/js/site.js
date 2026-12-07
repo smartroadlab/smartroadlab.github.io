@@ -501,7 +501,19 @@
       var career = isFaculty(it) ? facCareer[(it[0] || "").trim()] : null;
       if (career && career.length) {
         row.classList.add("faculty-card");
-        var cb = el("div", "faculty-career");
+        /* 관심분야는 한 줄 대신 목록(이력서 문장이 길어서) */
+        var ints = (it[5] || "").split(/\s*,\s*/).filter(Boolean);
+        var ip = row.querySelector(".person-interest");
+        if (ip && ints.length) {
+          ip.parentNode.removeChild(ip);
+          var ib = el("div", "faculty-block faculty-interest");
+          ib.appendChild(el("h4", null, "주요 관심분야"));
+          var il = el("ul", "dot-list");
+          ints.forEach(function (c) { il.appendChild(el("li", null, c)); });
+          ib.appendChild(il);
+          row.querySelector(".person-body").appendChild(ib);
+        }
+        var cb = el("div", "faculty-block faculty-career");
         cb.appendChild(el("h4", null, "학력 및 경력"));
         var cl = el("ul", "dot-list");
         career.forEach(function (c) { cl.appendChild(el("li", null, c)); });

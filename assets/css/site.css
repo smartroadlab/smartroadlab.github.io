@@ -239,8 +239,9 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .faculty-card { grid-column: 1 / -1; gap: 28px; padding: 28px; }
 .faculty-card .avatar { flex: 0 0 150px; width: 150px; height: 200px; }
 .faculty-card .avatar img { object-position: center top; }
-.faculty-career { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
-.faculty-career h4 { font-size: 16px; font-weight: 700; margin-bottom: 8px; color: var(--navy-2); }
+.faculty-block { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+.faculty-block + .faculty-block { border-top: 0; padding-top: 0; }
+.faculty-block h4 { font-size: 16px; font-weight: 700; margin-bottom: 8px; color: var(--navy-2); }
 .faculty-career .dot-list { columns: 2; column-gap: 32px; }
 .faculty-career .dot-list li { break-inside: avoid; margin: 0 0 8px; }
 .alumni-list .avatar { flex-basis: 64px; width: 64px; height: 64px; font-size: 24px; }
