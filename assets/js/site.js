@@ -49,6 +49,9 @@
   var HOME_NEWS = 5;             // 홈의 최근 소식
   var HOME_PAPERS = 5;           // 홈의 최근 논문
   var PI_NAMES = /^(박제진|Je Jin Park|Jejin Park|Je-Jin Park|Park, Je-Jin)$/;
+  /* 소식 구분 색 : 달력 칸·구분 글자 상자·거르기 단추가 같은 색(CSS c-*, tone-*). 그 밖의 구분은 회색 */
+  var CAT_TONE = { "학술대회": "talk", "논문게재": "paper", "수상": "award", "행사": "event", "졸업": "grad" };
+  function catTone(c) { return CAT_TONE[c] || "etc"; }
 
   var C, $ = function (id) { return document.getElementById(id); };
   var PAGE = "", CUR = null, SUBS = [];
@@ -321,7 +324,7 @@
     news.forEach(function (n) {
       var li = el("li", "brief-item");
       li.appendChild(el("time", "brief-date", C.dateLabel(n.date)));
-      if (n.cat) li.appendChild(el("span", "news-cat", n.cat));
+      if (n.cat) li.appendChild(el("span", "news-cat tone-" + catTone(n.cat), n.cat));
       li.appendChild(el("p", "brief-text", n.text));
       $("homeNews").appendChild(li);
     });
@@ -568,12 +571,24 @@
   }
 
   /* ---------- 연구실적 ---------- */
+  /* 연구실 사람 : 지도교수(이름·영문)·[구성원]·[졸업생] 이름과 [논문] 「연구실 사람」 칸 */
+  function labMatcher(sec) {
+    var set = {};
+    function add(n) { n = String(n || "").trim(); if (n) set[n] = true; }
+    add(sec("지도교수").fields["이름"]); add(sec("지도교수").fields["영문"]);
+    sec("구성원").items.forEach(function (it) { add(it[0]); });
+    sec("졸업생").items.forEach(function (it) { add(it[0]); });
+    String(sec("논문").fields["연구실 사람"] || "").split(/\s*[,·]\s*/).forEach(add);
+    return function (s) { return PI_NAMES.test(s) || set[s] === true; };
+  }
+
   function achKinds(sec) {
     var papers = sec("논문").items;
+    var lab = labMatcher(sec);
     return [
-      { key: "intl", label: "국외 논문", rows: papers.filter(function (it) { return it[1] === "국외"; }),
+      { key: "intl", label: "국외 논문", bold: lab, rows: papers.filter(function (it) { return it[1] === "국외"; }),
         item: function (it) { return { date: it[0], title: it[3], authors: it[2], venue: it[4], link: it[5] }; } },
-      { key: "dom", label: "국내 논문", rows: papers.filter(function (it) { return it[1] === "국내"; }),
+      { key: "dom", label: "국내 논문", bold: lab, rows: papers.filter(function (it) { return it[1] === "국내"; }),
         item: function (it) { return { date: it[0], title: it[3], authors: it[2], venue: it[4], link: it[5] }; } },
       { key: "talk", label: "학술발표", rows: sec("학술발표").items,
         item: function (it) { return { date: it[0], title: it[3], authors: it[2], venue: it[1] }; } },
@@ -588,11 +603,13 @@
     ];
   }
 
-  function authorLine(text) {
+  /* 저자 줄 : bold(이름) 가 참이면 굵게. 주지 않으면 교수 이름만 */
+  function authorLine(text, bold) {
     var p = el("p", "ach-authors");
+    var isBold = bold || function (s) { return PI_NAMES.test(s); };
     String(text || "").split(/(\s*[·,]\s*)/).forEach(function (s) {
       if (!s) return;
-      if (PI_NAMES.test(s.trim())) p.appendChild(el("strong", null, s));
+      if (isBold(s.trim())) p.appendChild(el("strong", null, s));
       else p.appendChild(document.createTextNode(s));
     });
     return p;
@@ -625,7 +642,7 @@
         li.appendChild(el("span", "ach-no", String(list.length - n)));
         var body = el("div", "ach-body");
         body.appendChild(el("p", "ach-title", o.title || ""));
-        if (o.authors) body.appendChild(authorLine(o.authors));
+        if (o.authors) body.appendChild(authorLine(o.authors, k.bold));
         var meta = el("p", "ach-venue");
         if (o.period && k.key === "proj") meta.appendChild(el("span", "ach-period", o.period));
         if (o.venue) meta.appendChild(document.createTextNode(o.venue));
@@ -765,7 +782,7 @@
         var li = el("li", "news-item");
         li.setAttribute("data-cat", n.cat);
         li.appendChild(el("time", "news-date", C.dateLabel(n.date)));
-        if (n.cat) li.appendChild(el("span", "news-cat", n.cat));
+        if (n.cat) li.appendChild(el("span", "news-cat tone-" + catTone(n.cat), n.cat));
         li.appendChild(el("p", "news-text", n.text));
         list.appendChild(li);
       });
@@ -782,6 +799,7 @@
       var b = el("button", "chip");
       b.type = "button";
       b.setAttribute("data-cat", c);
+      if (c !== "전체") b.appendChild(el("span", "cal-sw c-" + catTone(c)));
       b.appendChild(document.createTextNode(c + " "));
       b.appendChild(el("span", "chip-count", String(count)));
       b.addEventListener("click", function () { state.cat = c; state.all = false; drawNews(); });
@@ -796,7 +814,6 @@
 
     /* 달력 : 일까지 적힌 소식(2026.11.06)은 그날 칸을 구분 색으로 칠하고, 누르면 그날 소식만. 달까지만 적힌 소식은 「이달 소식」에 함께 셈.
        처음에는 가장 최근 소식이 있는 달을 보여 준다 */
-    var CAL_COLORS = { "학술대회": "c-talk", "논문게재": "c-paper", "수상": "c-award", "행사": "c-event", "졸업": "c-grad" };
     var keys = news.map(function (n) { return n.label.slice(0, 7); }).filter(function (k) { return /^\d{4}\.\d{2}$/.test(k); }).sort();
     var cal = { min: keys[0] || "", max: keys[keys.length - 1] || "" };
     cal.cur = cal.max;
@@ -845,7 +862,7 @@
         var evs = inMonth.filter(function (n) { return n.label === key; });
         var c;
         if (evs.length) {
-          c = el("button", "cal-day has-ev " + (CAL_COLORS[evs[0].cat] || "c-etc"));
+          c = el("button", "cal-day has-ev " + "c-" + catTone(evs[0].cat));
           c.type = "button";
           c.setAttribute("data-day", key);
           c.setAttribute("aria-pressed", state.day === key ? "true" : "false");
@@ -875,7 +892,7 @@
       var legend = el("ul", "cal-legend");
       cats.forEach(function (ct) {
         var li = el("li", null, ct);
-        li.insertBefore(el("span", "cal-sw " + (CAL_COLORS[ct] || "c-etc")), li.firstChild);
+        li.insertBefore(el("span", "cal-sw " + "c-" + catTone(ct)), li.firstChild);
         legend.appendChild(li);
       });
       foot.appendChild(legend);

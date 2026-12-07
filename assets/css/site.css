@@ -276,10 +276,18 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .chip:hover { border-color: var(--green); color: var(--green); }
 .chip[aria-pressed="true"] { background: var(--navy); border-color: var(--navy); color: #fff; }
 .chip-count { font-size: 13px; opacity: .7; margin-left: 2px; }
+.chip .cal-sw { display: inline-block; margin-right: 6px; vertical-align: 1px; }
+.chip[aria-pressed="true"] .cal-sw { box-shadow: 0 0 0 1px #fff; }
 .news-list { border-top: 2px solid var(--navy); }
 .news-item { display: grid; grid-template-columns: 104px 84px 1fr; align-items: baseline; gap: 16px; padding: 18px 4px; border-bottom: 1px solid var(--line); }
 .news-date { font-weight: 700; color: var(--navy-2); font-variant-numeric: tabular-nums; }
 .news-cat { justify-self: start; font-size: 13px; font-weight: 700; padding: 3px 10px; border-radius: 6px; background: var(--green-soft); color: #0d5c37; white-space: nowrap; }
+/* 구분별 색 : 달력 칸 색(c-*)과 같은 색 계열, 글자는 4.5:1 넘게 */
+.news-cat.tone-paper { background: #e8effd; color: #1d4ed8; }
+.news-cat.tone-award { background: #fdf0dc; color: #92400e; }
+.news-cat.tone-event { background: #f1eafd; color: #6d28d9; }
+.news-cat.tone-grad { background: #e0f2f5; color: #0e6377; }
+.news-cat.tone-etc { background: #eef1f5; color: #475569; }
 .news-text { color: #2c3744; }
 .more-row { display: flex; justify-content: center; margin-top: 28px; }
 
