@@ -206,6 +206,10 @@
 - 2023.04 | 스마트도로연구실 개소식 | assets/img/gallery/2304-1.jpg |
 - 2024.06 | 연구실 워크숍 | assets/img/gallery/2406-1.jpg |
 - 2025.03 | 연구실 워크숍 | assets/img/gallery/2503-1.jpg |
+- 2025.05 | 스승의날 행사 | assets/img/gallery/2505-1.jpg |
+- 2026.01 | 2026 동계 야유회 | assets/img/gallery/2601-1.jpg |
+- 2026.05 | 스승의날 행사 및 원우회 정기모임 | assets/img/gallery/2605-1.jpg |
+- 2026.07 | 2026 하계 야유회 | assets/img/gallery/2607-1.jpg |
 
 [구성원]
 # - 이름 | 직함 | 소속·과정 | 이메일 | 사진 | 관심분야
