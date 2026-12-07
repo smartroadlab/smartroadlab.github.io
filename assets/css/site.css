@@ -261,6 +261,8 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .ach-title { font-weight: 600; line-height: 1.5; }
 .ach-authors { margin-top: 2px; font-size: 15px; color: #2c3744; }
 .ach-authors strong { color: var(--ink); }
+.ach-authors .corr { margin-left: 1px; font-size: 12px; font-weight: 700; color: var(--green); }
+.ach-legend { margin: 0 0 6px; font-size: 13px; color: var(--muted); }
 .ach-venue { margin-top: 2px; font-size: 14px; color: var(--muted); }
 .ach-period { font-weight: 600; color: var(--navy-2); margin-right: 8px; }
 .ach-link { display: inline-block; margin-left: 8px; padding: 0 8px; border-radius: 6px; border: 1px solid var(--line); font-size: 12px; font-weight: 600; color: var(--green); text-decoration: none; line-height: 20px; }
@@ -475,3 +477,6 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .field-fig-src { margin: 6px 0 0; font-size: 13px; line-height: 1.45; color: var(--muted); }
 @media (max-width: 900px) { .field-figs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 560px) { .field-figs { grid-template-columns: 1fr; } }
+
+/* 화면에는 안 보이고 화면 읽기 프로그램만 읽는 글 */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }

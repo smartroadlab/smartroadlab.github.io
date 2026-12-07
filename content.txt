@@ -256,7 +256,7 @@
 - 오민종 | 석사 | 2024.02 | 건축토목공학과 | 드라이빙 시뮬레이터를 활용한 자율주행자동차 판단능력 등급화 기준 정립 | 한국철도공사(코레일)
 - 장원석 | 석사 | 2024.02 | 도시방재안전협동과정 | 다중객체 탐지를 통한 인파사고의 위험수준 도출 연구 |
 - 김형준 | 석사 | 2022.02 | 건축토목공학과 | 연속류 도로의 자율주행 전용차로 도입 판단을 위한 혼합교통류 특성 분석 | 한국도로공사
-- 이강석 | 석사 | 2022.02 | | 전기차 주차계획 기준설정에 관한 연구 | (주)혁신기술
+- 이강석 | 석사 | 2022.02 | 건축토목공학과 | 전기차 주차계획 기준설정에 관한 연구 | (주)혁신기술
 - 김윤성 | 석사 | 2020.08 | 토목공학과 | 퍼스널 모빌리티 이용 활성화를 위한 자전거도로 개선방안 도출에 관한 연구: 규제자유특구를 중심으로 |
 - 신예은 | 석사 수료 | | | | 한국토지주택공사(LH)
 - 유한솔 | 석사 수료 | | | | 한국종합기술
@@ -288,32 +288,34 @@
 # - 연도 | 국외 또는 국내 | 저자(가운뎃점·쉼표로 나눔) | 제목 | 학술지, 권(호), 쪽 | DOI 주소(없으면 비움)
 # 저자 가운데 연구실 사람은 화면에서 굵게 나옵니다. 지도교수·[구성원]·[졸업생] 이름은 저절로 굵게 되고, 두 칸에 없는 예전 연구원·연구교수는
 # 아래 「연구실 사람」에 쉼표로 더합니다(진은주·김종민은 옛 홈페이지 구성원 명단). 학술발표·저서·특허는 교수 이름만 굵게 나옵니다.
+# 교신저자는 이름 바로 뒤에 * 를 붙입니다(예 : 박제진*). 화면에는 이름 옆 작은 * 와 「* 교신저자」 설명이 나옵니다.
+# 교신저자는 게재본 첫 쪽에 적힌 대로 넣습니다(공동 교신저자면 두 사람 모두).
 연구실 사람 = 진은주, 김종민
 # 새 논문은 이 설명 바로 아래에 한 줄 더하면 됩니다. 화면에서 연도순으로 정렬됩니다.
-- 2026 | 국내 | 백성채·문준형·윤정인·신치현·이진우·박제진 | 자율주행차량 혼입을 고려한 고속도로 기본구간 용량 보정계수 산정 연구 | 대한교통학회지, 44(1), 86-98 | https://doi.org/10.7470/jkst.2026.44.1.086
-- 2026 | 국내 | 윤정인·문준형·백성채·신치현·박제진·이진우 | 자율주행차량 혼입률을 고려한 신호교차로 포화교통류율 및 좌회전 보정계수 산정 연구 | 한국ITS학회논문지, 25(1), 12-32 | https://doi.org/10.12815/kits.2026.25.1.12
-- 2025 | 국내 | 권성대·하태준·김현수·박제진 | 강풍에 의한 차량 횡방향변위 산정 및 사고위험 판정척도 알고리즘 개발 연구 | 한국도로학회논문집, 27(3), 27-35 | https://doi.org/10.7855/IJHE.2025.27.3.027
-- 2025 | 국내 | 이문엽·김현승·백성채·권성대·박제진 | 인공지능 기반 차종분류 인식률 향상을 위한 차량축 인식기법에 관한 연구 | 한국도로학회논문집, 27(1), 17-24 | https://doi.org/10.7855/IJHE.2025.27.1.017
-- 2024 | 국내 | 김윤성·남창식·손연희·박제진 | 공유전동킥보드의 안전사고 저감을 위한 과금모델링 개발에 관한 연구 | 한국도로학회논문집, 26(6), 271-281 | https://doi.org/10.7855/IJHE.2024.26.6.271
-- 2024 | 국내 | 남창식·김윤성·손연희·박제진 | 한빛원전 방사능누출 등 중대 사고발생 시 방재대책 연구: 광주광역시를 중심으로 | 한국도로학회논문집, 26(5), 151-159 | https://doi.org/10.7855/IJHE.2024.26.5.151
-- 2024 | 국내 | 백성채·박제진·윤덕근 | 자율주행자동차 도입에 따른 고속도로 합류구간에서의 전용차로 운영 효과분석 | 교통안전연구, 43(1), 117-136 | https://doi.org/10.22940/TSR.2024.43.1.117
-- 2024 | 국내 | 장원석·김현수·박진만·한미선·백성채·박제진 | 드론 영상을 활용한 다중객체의 밀집도 분석 연구 | 한국ITS학회논문지, 23(2), 69-78 | https://doi.org/10.12815/kits.2024.23.2.69
-- 2024 | 국내 | 오민종·진은주·한미선·박제진 | 드라이빙 시뮬레이터 기반 자율주행차 판단능력 등급화를 위한 평가지표 선정 | 대한토목학회논문집, 44(1), 63-73 | https://doi.org/10.12652/Ksce.2024.44.1.0063
-- 2023 | 국외 | Seung-Seok Lee, So-Mi Cha, Bonggyun Ko, Je Jin Park | Extracting Fallen Objects on the Road From Accident Reports Using a Natural Language Processing Model-Based Approach | IEEE Access, 11, 139521-139533 | https://doi.org/10.1109/ACCESS.2023.3339774
-- 2023 | 국외 | Sung Dae Kwon, Je Jin Park | Determination of Adequate Distance for Driveway Corner Clearance | KSCE Journal of Civil Engineering, 27(8), 3555-3566 | https://doi.org/10.1007/s12205-023-1673-9
-- 2023 | 국내 | 하태준·박제진·권성대·오석진 | 충전 인프라 활성화를 위한 전기차 충전소 모니터링 시스템 개발 | 교통안전연구, 42(1), 55-68 | https://doi.org/10.22940/TSR.2023.42.1.55
-- 2022 | 국외 | Je Jin Park, Sung Woo Ryu, Jae Hoon Lee, Deuk Soo Son, Sung Ho Bae, Won Kyong Jung | Pressure Relief Joint for Preventing Concrete Pavement Blowup | KSCE Journal of Civil Engineering, 26(3), 1123-1131 | https://doi.org/10.1007/s12205-021-0996-7
-- 2022 | 국내 | 백성채·서임기·김정현·박제진 | 초소형전기차의 안전식별등 시인성에 관한 연구 | 대한토목학회논문집, 42(3), 417-425 | https://doi.org/10.12652/Ksce.2022.42.3.0417
-- 2021 | 국외 | Yu Jun Kim, Jong Gu Kim, Youn Won Kang, Je Jin Park | Evaluation of Pedestrian Space Sequences according to Landscape Elements: Focus on Large-Scale Residential Complexes | KSCE Journal of Civil Engineering, 25(12), 4834-4841 | https://doi.org/10.1007/s12205-021-0536-5
-- 2021 | 국외 | Jaehyun Jason So, Sungho Park, Jonghwa Kim, Jejin Park, Ilsoo Yun | Investigating the Impacts of Road Traffic Conditions and Driver's Characteristics on Automated Vehicle Takeover Time and Quality Using a Driving Simulator | Journal of Advanced Transportation, 2021, 8859553 | https://doi.org/10.1155/2021/8859553
-- 2021 | 국외 | Je Jin Park, Im Ki Seo, Gi Yeol Lee | Evaluation of the Expressway Work Zone Guidance Systems Using a Virtual Driving Simulator | KSCE Journal of Civil Engineering, 25(4), 1446-1454 | https://doi.org/10.1007/s12205-021-0868-1
-- 2021 | 국외 | Yeol Choi, IlYoung Jeung, Jejin Park | Comparative Analysis of Spatial Impact of Living Social Overhead Capital on Housing Price by Residential Type | KSCE Journal of Civil Engineering, 25(3), 1056-1065 | https://doi.org/10.1007/s12205-021-1250-z
-- 2021 | 국내 | 김형준·백성채·윤덕근·박제진 | 고속도로 자율주행 전용차로 도입 시 혼합교통류 특성 분석 시나리오 개발 연구 | 대한교통학회지, 39(6), 838-848 | https://doi.org/10.7470/jkst.2021.39.6.838
-- 2021 | 국내 | 진은주·서임기·김종민·박제진 | 초소형전기차 사용자만족도 구성요인 선정을 위한 기반연구 | 대한토목학회논문집, 41(5), 581-589 | https://doi.org/10.12652/Ksce.2021.41.5.0581
-- 2021 | 국내 | 김형준·진은주·오석진·박제진 | AI 학습 기반 키워드분석을 통한 노면 낙하물 사고분석 연구 | 대한교통학회지, 39(1), 78-86 | https://doi.org/10.7470/jkst.2021.39.1.078
-- 2020 | 국외 | Okpin Na, Jejin Park | Verification of Optimized Real-time Hybrid Control System for Prediction of Nonlinear Materials Behavior with 3-DOF Dynamic Test | Applied Sciences, 10(11), 4037 | https://doi.org/10.3390/app10114037
-- 2020 | 국내 | 이문엽·박제진·진태희·하태준 | 드론을 이용한 교통영상정보 수집체계 정립에 관한 연구 | 대한토목학회논문집, 40(4), 401-408 | https://doi.org/10.12652/Ksce.2020.40.4.0401
-- 2020 | 국내 | 진태희·박제진·박진만·하태준 | 주차대기행렬 예측을 통한 기계식 주차장 적정 대기규모 산정에 관한 연구 | 대한토목학회논문집, 40(3), 321-330 | https://doi.org/10.12652/Ksce.2020.40.3.0321
+- 2026 | 국내 | 백성채·문준형·윤정인·신치현·이진우·박제진* | 자율주행차량 혼입을 고려한 고속도로 기본구간 용량 보정계수 산정 연구 | 대한교통학회지, 44(1), 86-98 | https://doi.org/10.7470/jkst.2026.44.1.086
+- 2026 | 국내 | 윤정인*·문준형·백성채·신치현·박제진·이진우 | 자율주행차량 혼입률을 고려한 신호교차로 포화교통류율 및 좌회전 보정계수 산정 연구 | 한국ITS학회논문지, 25(1), 12-32 | https://doi.org/10.12815/kits.2026.25.1.12
+- 2025 | 국내 | 권성대·하태준*·김현수·박제진 | 강풍에 의한 차량 횡방향변위 산정 및 사고위험 판정척도 알고리즘 개발 연구 | 한국도로학회논문집, 27(3), 27-35 | https://doi.org/10.7855/IJHE.2025.27.3.027
+- 2025 | 국내 | 이문엽·김현승·백성채·권성대·박제진* | 인공지능 기반 차종분류 인식률 향상을 위한 차량축 인식기법에 관한 연구 | 한국도로학회논문집, 27(1), 17-24 | https://doi.org/10.7855/IJHE.2025.27.1.017
+- 2024 | 국내 | 김윤성·남창식·손연희·박제진* | 공유전동킥보드의 안전사고 저감을 위한 과금모델링 개발에 관한 연구 | 한국도로학회논문집, 26(6), 271-281 | https://doi.org/10.7855/IJHE.2024.26.6.271
+- 2024 | 국내 | 남창식·김윤성·손연희·박제진* | 한빛원전 방사능누출 등 중대 사고발생 시 방재대책 연구: 광주광역시를 중심으로 | 한국도로학회논문집, 26(5), 151-159 | https://doi.org/10.7855/IJHE.2024.26.5.151
+- 2024 | 국내 | 백성채·박제진*·윤덕근 | 자율주행자동차 도입에 따른 고속도로 합류구간에서의 전용차로 운영 효과분석 | 교통안전연구, 43(1), 117-136 | https://doi.org/10.22940/TSR.2024.43.1.117
+- 2024 | 국내 | 장원석·김현수·박진만·한미선·백성채·박제진* | 드론 영상을 활용한 다중객체의 밀집도 분석 연구 | 한국ITS학회논문지, 23(2), 69-78 | https://doi.org/10.12815/kits.2024.23.2.69
+- 2024 | 국내 | 오민종·진은주·한미선·박제진* | 드라이빙 시뮬레이터 기반 자율주행차 판단능력 등급화를 위한 평가지표 선정 | 대한토목학회논문집, 44(1), 63-73 | https://doi.org/10.12652/Ksce.2024.44.1.0063
+- 2023 | 국외 | Seung-Seok Lee, So-Mi Cha, Bonggyun Ko*, Je Jin Park* | Extracting Fallen Objects on the Road From Accident Reports Using a Natural Language Processing Model-Based Approach | IEEE Access, 11, 139521-139533 | https://doi.org/10.1109/ACCESS.2023.3339774
+- 2023 | 국외 | Sung Dae Kwon, Je Jin Park* | Determination of Adequate Distance for Driveway Corner Clearance | KSCE Journal of Civil Engineering, 27(8), 3555-3566 | https://doi.org/10.1007/s12205-023-1673-9
+- 2023 | 국내 | 하태준·박제진*·권성대·오석진 | 충전 인프라 활성화를 위한 전기차 충전소 모니터링 시스템 개발 | 교통안전연구, 42(1), 55-68 | https://doi.org/10.22940/TSR.2023.42.1.55
+- 2022 | 국외 | Je Jin Park, Sung Woo Ryu*, Jae Hoon Lee, Deuk Soo Son, Sung Ho Bae, Won Kyong Jung | Pressure Relief Joint for Preventing Concrete Pavement Blowup | KSCE Journal of Civil Engineering, 26(3), 1123-1131 | https://doi.org/10.1007/s12205-021-0996-7
+- 2022 | 국내 | 백성채·서임기·김정현·박제진* | 초소형전기차의 안전식별등 시인성에 관한 연구 | 대한토목학회논문집, 42(3), 417-425 | https://doi.org/10.12652/Ksce.2022.42.3.0417
+- 2021 | 국외 | Yu Jun Kim, Jong Gu Kim*, Youn Won Kang, Je Jin Park | Evaluation of Pedestrian Space Sequences according to Landscape Elements: Focus on Large-Scale Residential Complexes | KSCE Journal of Civil Engineering, 25(12), 4834-4841 | https://doi.org/10.1007/s12205-021-0536-5
+- 2021 | 국외 | Jaehyun Jason So, Sungho Park, Jonghwa Kim, Jejin Park, Ilsoo Yun* | Investigating the Impacts of Road Traffic Conditions and Driver's Characteristics on Automated Vehicle Takeover Time and Quality Using a Driving Simulator | Journal of Advanced Transportation, 2021, 8859553 | https://doi.org/10.1155/2021/8859553
+- 2021 | 국외 | Je Jin Park, Im Ki Seo, Gi Yeol Lee* | Evaluation of the Expressway Work Zone Guidance Systems Using a Virtual Driving Simulator | KSCE Journal of Civil Engineering, 25(4), 1446-1454 | https://doi.org/10.1007/s12205-021-0868-1
+- 2021 | 국외 | Yeol Choi, IlYoung Jeung, Jejin Park* | Comparative Analysis of Spatial Impact of Living Social Overhead Capital on Housing Price by Residential Type | KSCE Journal of Civil Engineering, 25(3), 1056-1065 | https://doi.org/10.1007/s12205-021-1250-z
+- 2021 | 국내 | 김형준·백성채·윤덕근·박제진* | 고속도로 자율주행 전용차로 도입 시 혼합교통류 특성 분석 시나리오 개발 연구 | 대한교통학회지, 39(6), 838-848 | https://doi.org/10.7470/jkst.2021.39.6.838
+- 2021 | 국내 | 진은주·서임기·김종민·박제진* | 초소형전기차 사용자만족도 구성요인 선정을 위한 기반연구 | 대한토목학회논문집, 41(5), 581-589 | https://doi.org/10.12652/Ksce.2021.41.5.0581
+- 2021 | 국내 | 김형준·진은주·오석진*·박제진 | AI 학습 기반 키워드분석을 통한 노면 낙하물 사고분석 연구 | 대한교통학회지, 39(1), 78-86 | https://doi.org/10.7470/jkst.2021.39.1.078
+- 2020 | 국외 | Okpin Na, Jejin Park* | Verification of Optimized Real-time Hybrid Control System for Prediction of Nonlinear Materials Behavior with 3-DOF Dynamic Test | Applied Sciences, 10(11), 4037 | https://doi.org/10.3390/app10114037
+- 2020 | 국내 | 이문엽·박제진*·진태희·하태준 | 드론을 이용한 교통영상정보 수집체계 정립에 관한 연구 | 대한토목학회논문집, 40(4), 401-408 | https://doi.org/10.12652/Ksce.2020.40.4.0401
+- 2020 | 국내 | 진태희·박제진*·박진만·하태준 | 주차대기행렬 예측을 통한 기계식 주차장 적정 대기규모 산정에 관한 연구 | 대한토목학회논문집, 40(3), 321-330 | https://doi.org/10.12652/Ksce.2020.40.3.0321
 
 
 [학술발표]
@@ -440,11 +442,11 @@
 [연구과제]
 # - 기간(2024.01~2024.12, 진행 중이면 2026.03~) | 과제 이름 | 발주 기관
 # 금액은 싣지 않습니다. 계약서를 받은 과제만 넣습니다.
-- 2026.10~ | 호남고속도로 확장공사 단계별 교통처리계획 교통류 시뮬레이션 용역 | 한국도로공사 광주전남본부
+- 2026.11~2027.05 | 호남고속도로 확장공사 단계별 교통처리계획 교통류 시뮬레이션 용역 | 한국도로공사 광주전남본부
 - 2026.09~2029.08 | 도농복합형 권역 내 교통취약계층의 의료·복지 형평성 제고를 위한 데이터 기반 수요응답형 교통(DRT) 운영 모델 개발 및 실증분석(기본연구) | 한국연구재단
 - 2026.05~2026.12 | 교통시설안전진단 제도 정비 및 효과 분석 | 한국교통안전공단
 - 2026.06~2027.01 | 대규모 실증사업에 대비한 자율주행차 교통안전 권고안 개발 | 한국도로교통공단
-- 2026.05~2026.11 | 운전면허 갱신 교통안전교육 신설방안 연구 | 경찰청
+- 2026.05~2026.11 | 운전면허 갱신 교통안전교육 체계 수립 및 도입방안 연구 | 한국도로교통공단
 - 2025.10~2027.06 | 고속도로 연결로 제설대책 및 제도개선 로드맵 수립 | 한국도로공사
 - 2025.04 | 초소형전기차 해외시장 사업화 및 안착화 연구 기획 | KEMA
 - 2025.05~2025.11 | 자율주행차 준법운행 평가센터 구축방안 수립 연구 | 경찰청 치안정책연구소

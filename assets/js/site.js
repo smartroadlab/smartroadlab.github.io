@@ -603,16 +603,32 @@
     ];
   }
 
-  /* 저자 줄 : bold(이름) 가 참이면 굵게. 주지 않으면 교수 이름만 */
+  /* 저자 줄 : bold(이름) 가 참이면 굵게. 주지 않으면 교수 이름만.
+     이름 바로 뒤 * 는 교신저자 : 이름 옆 작은 * (화면 읽기 프로그램에는 「교신저자」) */
   function authorLine(text, bold) {
     var p = el("p", "ach-authors");
     var isBold = bold || function (s) { return PI_NAMES.test(s); };
     String(text || "").split(/(\s*[·,]\s*)/).forEach(function (s) {
       if (!s) return;
-      if (isBold(s.trim())) p.appendChild(el("strong", null, s));
-      else p.appendChild(document.createTextNode(s));
+      var corr = /\*\s*$/.test(s);
+      var name = corr ? s.replace(/\s*\*\s*$/, "") : s;
+      if (isBold(name.trim())) p.appendChild(el("strong", null, name));
+      else p.appendChild(document.createTextNode(name));
+      if (corr) {
+        var sup = el("sup", "corr", "*");
+        sup.title = "교신저자";
+        sup.setAttribute("aria-hidden", "true");
+        p.appendChild(sup);
+        p.appendChild(el("span", "sr-only", "(교신저자)"));
+      }
     });
     return p;
+  }
+
+  /* 논문 목록 위 설명 : 굵은 이름과 * 의 뜻 */
+  function authorLegend(rows) {
+    var hasCorr = rows.some(function (it) { return /\*/.test(it[2] || ""); });
+    return el("p", "ach-legend", "굵은 이름 : 연구실 구성원" + (hasCorr ? " · * 교신저자" : ""));
   }
 
   function renderPublications(kinds, markEmpty) {
@@ -627,6 +643,7 @@
       count.appendChild(el("strong", null, String(list.length)));
       count.appendChild(document.createTextNode("건"));
       var panel = box.querySelector(".pub-list");
+      if (k.bold && k.rows.length) panel.parentNode.insertBefore(authorLegend(k.rows), panel);
       var year = null, ol = null;
       list.forEach(function (o, n) {
         var y = String(o.date || "").slice(0, 4);
